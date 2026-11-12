@@ -7,6 +7,10 @@
 - JSON5 strings now discard escaped line terminators, including CRLF, as line
   continuations. (#379)
 
+- `@uuid.UUID::as_version` now keeps only the low four bits of an `Unknown`
+  version, so out-of-range values no longer overwrite neighbouring bits of the
+  UUID. (#369)
+
 ## [0.5.9] - 2026-11-23
 
 ### Added
