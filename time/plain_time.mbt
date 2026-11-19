@@ -198,7 +198,7 @@ pub fn PlainTime::from_nanosecond_of_day(
 }
 
 ///|
-/// Adds specified hours to this time, and returns a new time.
+/// Adds the given number of hours, wrapping across midnight in either direction.
 pub fn PlainTime::add_hours(
   self : PlainTime,
   hours : Int64,
@@ -206,7 +206,8 @@ pub fn PlainTime::add_hours(
   if hours == 0L {
     return self
   }
-  let new_hour = (hours % hours_per_day + self.hour.to_int64()) % hours_per_day
+  let new_hour = (hours % hours_per_day + self.hour.to_int64() + hours_per_day) %
+    hours_per_day
   PlainTime::of(new_hour.to_int(), self.minute, self.second, self.nanosecond)
 }
 
