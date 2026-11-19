@@ -11,6 +11,9 @@
   version, so out-of-range values no longer overwrite neighbouring bits of the
   UUID. (#369)
 
+- `@time.PlainTime::add_hours` wraps negative hours across midnight instead of
+  raising `Invalid time`. (#371)
+
 ## [0.5.9] - 2026-11-23
 
 ### Added
