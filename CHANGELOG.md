@@ -5,7 +5,7 @@
 ### Fixed
 
 - JSON5 strings now discard escaped line terminators, including CRLF, as line
-  continuations.
+  continuations. (#379)
 
 ## [0.5.9] - 2026-11-23
 
