@@ -33,6 +33,12 @@ fn lex_string(ctx : ParseContext, quote : Char) -> String raise ParseError {
       Some('\\') => {
         flush(ctx.offset - 1)
         match read_char(ctx) {
+          Some('\n' | '\u{2028}' | '\u{2029}') => ()
+          Some('\r') =>
+            if ctx.offset < ctx.end_offset &&
+              ctx.input.code_unit_at(ctx.offset).to_int() == '\n'.to_int() {
+              ctx.offset += 1
+            }
           Some('b') => buf.write_char('\b')
           Some('f') => buf.write_char('\u{0C}')
           Some('n') => buf.write_char('\n')
