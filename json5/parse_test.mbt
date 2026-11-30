@@ -334,6 +334,17 @@ test "parses escaped characters" {
     Json::string("\u0008\u000C\n\r\t\u000B\u0000\u000F\u01FFa'\""),
   )
 }
+
+///|
+test "escaped line terminators contribute no characters to strings" {
+  for newline in ["\n", "\r", "\r\n", "\u{2028}", "\u{2029}"] {
+    for quote in ["'", "\""] {
+      let input = quote + "one\\" + newline + "🌙two" + quote
+      @debug.assert_eq(test_parse(input), Json::string("one🌙two"))
+    }
+  }
+}
+
 // test "parses line and paragraph separators with a warning" {
 //   let json = test_parse("'\u2028\u2029'")!
 //   @debug.assert_eq(json, Json::string("\u2028\u2029"))!
