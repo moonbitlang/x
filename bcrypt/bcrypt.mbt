@@ -57,7 +57,7 @@ fn bcrypt_hash_raw(
 
 ///|
 fn bcrypt_key(password : BytesView) -> Bytes {
-  let n = if password.length() > 72 { 72 } else { password.length() }
+  let n = password.length().min(72)
   Bytes::makei(n + 1, fn(i) { if i < n { password[i] } else { (0).to_byte() } })
 }
 
@@ -160,7 +160,7 @@ pub fn hash(
     let salt_text = bcrypt_base64_encode(salt.exact_view(), salt_length)
     let digest = bcrypt_hash_raw(password.exact_view(), salt.exact_view(), cost)
     let hash_text = bcrypt_base64_encode(digest.exact_view(), 23)
-    "$2b$" + two_digit(cost) + "$" + salt_text + hash_text
+    "$2b$\{two_digit(cost)}$\{salt_text}\{hash_text}"
   }
 }
 
@@ -177,13 +177,8 @@ pub fn verify(password~ : Bytes, hashed~ : String) -> Bool raise BcryptError {
     parsed.salt.exact_view(),
     parsed.cost,
   )
-  let recomputed = "$2" +
-    parsed.minor.to_string() +
-    "$" +
-    two_digit(parsed.cost) +
-    "$" +
-    parsed.salt_text +
-    bcrypt_base64_encode(digest.exact_view(), 23)
+  let digest_text = bcrypt_base64_encode(digest.exact_view(), 23)
+  let recomputed = "$2\{parsed.minor}$\{two_digit(parsed.cost)}$\{parsed.salt_text}\{digest_text}"
   timing_safe_equal(hashed, recomputed)
 }
 
@@ -191,15 +186,12 @@ pub fn verify(password~ : Bytes, hashed~ : String) -> Bool raise BcryptError {
 fn parse_hash(hash : String) -> ParsedHash raise BcryptError {
   if hash.length() != hash_length {
     raise InvalidHashFormat
-  } else if hash[0].to_int() != '$'.to_int() ||
-    hash[1].to_int() != '2'.to_int() ||
-    hash[3].to_int() != '$'.to_int() ||
-    hash[6].to_int() != '$'.to_int() {
+  } else if hash[0] != '$' || hash[1] != '2' || hash[3] != '$' || hash[6] != '$' {
     raise InvalidHashFormat
   } else {
     let minor = hash.get_char(2).unwrap()
     if minor != 'b' && minor != 'y' {
-      raise UnsupportedVersion("2" + minor.to_string())
+      raise UnsupportedVersion("2\{minor}")
     } else if !is_ascii_digit_code(hash[4].to_int()) ||
       !is_ascii_digit_code(hash[5].to_int()) {
       raise InvalidHashFormat
@@ -236,7 +228,7 @@ fn is_ascii_digit_code(code : Int32) -> Bool {
 ///|
 fn timing_safe_equal(a : String, b : String) -> Bool {
   let mut diff = a.length() ^ b.length()
-  let n = if a.length() < b.length() { a.length() } else { b.length() }
+  let n = a.length().min(b.length())
   for i in 0..<n {
     diff = diff | (a[i].to_int() ^ b[i].to_int())
   }
