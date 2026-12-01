@@ -137,7 +137,7 @@ pub fn Path::join(lhs : Path, rhs : Path) -> Path {
   guard !lhs.is_empty() || !rhs.is_empty() else { "." }
   guard !lhs.is_empty() else { Path::normalize(rhs) }
   guard !rhs.is_empty() else { Path::normalize(lhs) }
-  Path::normalize(lhs + "/" + rhs)
+  Path::normalize("\{lhs}/\{rhs}")
 }
 
 ///|
