@@ -85,7 +85,7 @@ test "md5_additional" { // Additional testsuites
   )
   inspect(hash, content="28a4570fd742bc88258e159f8773d9c8")
   let a = Array::make(1000, b'\x00')
-  for index = 0; index < 1000; index = index + 1 {
+  for index in 0..<1000 {
     a[index] = (index % 256).to_byte()
   }
   let hash = @crypto.md5(FixedArray::from_array(a))

@@ -99,7 +99,7 @@ fn SHA512::transform(
   let mut g = reg.unsafe_get(6)
   let mut h = reg.unsafe_get(7)
   parse_be_u64x16_into(data, 0, w)
-  for index = 0; index < 80; index = index + 1 {
+  for index in 0..<80 {
     let word = if index < 16 {
       w.unsafe_get(index)
     } else {
@@ -322,7 +322,7 @@ test {
   assert_eq(hash1, bytes_to_hex_string(ctx.finalize()))
   let ctx = SHA512::new()
   let data = b"\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64"
-  for i = 0; i < data.length(); i = i + 1 {
+  for i in 0..<data.length() {
     ctx.update(FixedArray::make(1, data[i]))
   }
   inspect(
