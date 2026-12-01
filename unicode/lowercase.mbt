@@ -217,12 +217,11 @@ let lowercase_map : @hashmap.HashMap[Char, Char] = {
   for (k, v) in explicit_maps {
     map[k] = v
   }
-  shift_ranges.each(item => {
-    let (start, end, delta) = item
-    for code in start.to_int().until(end.to_int(), inclusive=true) {
+  for (start, end, delta) in shift_ranges {
+    for code in start.to_int()..<=end.to_int() {
       let ch = code.to_char().unwrap()
       map[ch] = ch.shift_char(delta)
     }
-  })
+  }
   map
 }

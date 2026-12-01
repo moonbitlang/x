@@ -28,8 +28,7 @@ pub struct CharClass {
 pub fn CharClass::of(array : Array[(Char, Char)]) -> CharClass {
   let bmp = FixedArray::make(0x10000 / 32, 0)
   let astral : Array[Int32] = []
-  for item in array {
-    let (min, max) = item
+  for (min, max) in array {
     let lo = min.to_int()
     let hi = max.to_int()
     if lo <= 0xFFFF {
@@ -45,16 +44,14 @@ pub fn CharClass::of(array : Array[(Char, Char)]) -> CharClass {
 
 ///|
 fn fill_bmp(bmp : FixedArray[Int32], a : Int32, b : Int32) -> Unit {
-  let mut w = a >> 5
+  let w = a >> 5
   let last = b >> 5
   if w == last {
     bmp[w] = bmp[w] | mask_between(a & 31, b & 31)
   } else {
     bmp[w] = bmp[w] | (-1 ^ low_mask(a & 31))
-    w += 1
-    while w < last {
-      bmp[w] = -1
-      w += 1
+    for i in (w + 1)..<last {
+      bmp[i] = -1
     }
     bmp[last] = bmp[last] | low_mask((b & 31) + 1)
   }
