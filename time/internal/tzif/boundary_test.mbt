@@ -117,9 +117,9 @@ test "positive and negative leap corrections are retained in every version" {
       ] {
       let data = @tzif.parse(fixture(version~, leaps~))
       assert_eq(data.leap_records.length(), 2)
-      for i in 0..<leaps.length() {
-        assert_eq(data.leap_records[i].time, leaps[i].0)
-        assert_eq(data.leap_records[i].correction, leaps[i].1)
+      for i, (time, correction) in leaps {
+        assert_eq(data.leap_records[i].time, time)
+        assert_eq(data.leap_records[i].correction, correction)
       }
     }
   }
