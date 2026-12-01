@@ -115,14 +115,9 @@ fn parse_unix_components(
 
 ///|
 fn UnixPath::parse(path : StringView) -> UnixPath {
-  let prefix = if !path.is_empty() && is_unix_sep_at(path, 0) {
-    Root
-  } else {
-    None
-  }
+  let prefix = if is_unix_sep_at(path, 0) { Root } else { None }
   let start = if prefix is Root { skip_unix_separators(path, 0) } else { 0 }
-  let trailing_separator = path.length() > 0 &&
-    is_unix_sep_at(path, path.length() - 1)
+  let trailing_separator = is_unix_sep_at(path, path.length() - 1)
   let components = parse_unix_components(
     path,
     start,
