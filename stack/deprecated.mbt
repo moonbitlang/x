@@ -16,7 +16,7 @@
 #deprecated("use `@stack.from_iter(list.iter())` instead")
 #coverage.skip
 pub fn[T] Stack::from_list(list : @list.List[T]) -> Stack[T] {
-  { elements: @list.from_iter(list.iter()), len: list.length(), }
+  { elements: list, len: list.length(), }
 }
 
 ///|
@@ -45,7 +45,7 @@ pub fn[T] Stack::push_list(self : Stack[T], list : @list.List[T]) -> Unit {
 /// ```
 #deprecated("Use `stack.iter() |> @list.from_iter()` instead")
 pub fn[T] Stack::to_list(self : Stack[T]) -> @list.List[T] {
-  self.elements.iter() |> @list.from_iter()
+  self.elements
 }
 
 ///|

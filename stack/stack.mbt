@@ -91,13 +91,11 @@ test "of" {
 ///|
 pub impl[T : Show] Show for Stack[T] with fn output(self, logger : &Logger) -> Unit {
   logger.write_string("Stack::[")
-  let mut i = 0
-  self.elements.each(fn(t) {
+  self.elements.eachi(fn(i, t) {
     if i > 0 {
       logger.write_string(", ")
     }
     t.output(logger)
-    i = i + 1
   })
   logger.write_string("]")
 }
