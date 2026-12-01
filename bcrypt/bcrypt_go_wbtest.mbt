@@ -51,8 +51,7 @@ test "Go cost extraction" {
   // This package supports 2b and 2y, replacing Go's 2a and version without a minor.
   // Cost 31 is parsed only; computing its hash is unsuitable for a routine test.
   for version in ["2b", "2y"] {
-    for case in [("04", 4), ("10", 10), ("31", 31)] {
-      let (cost_text, expected) = case
+    for (cost_text, expected) in [("04", 4), ("10", 10), ("31", 31)] {
       let hash = "$\{version}$\{cost_text}$\{suffix}"
       assert_eq(parse_hash(hash).cost, expected, msg=hash)
     }

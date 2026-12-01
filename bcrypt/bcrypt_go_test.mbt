@@ -85,5 +85,5 @@ test "Go password beyond the Blowfish 56 byte limit" {
   let expected = "$2b$10$XajjQvNhvvRt5GSeFk1xFe5l47dONXg781AmZtd869sO8zfsHuw7C"
   assert_eq(password.length(), 57)
   assert_eq(@bcrypt.hash(password~, salt~, cost=10), expected)
-  assert_eq(@bcrypt.verify(password~, hashed=expected), true)
+  assert_true(@bcrypt.verify(password~, hashed=expected))
 }

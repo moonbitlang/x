@@ -197,8 +197,7 @@ test "blowfish ECB reference vectors" {
       (0x6B5C5A9CU, 0x5D9E0A5AU),
     ),
   ]
-  for index, vector in vectors {
-    let (key, (l, r), expected) = vector
+  for index, (key, (l, r), expected) in vectors {
     assert_eq(test_encrypt(key, l, r), expected, msg="ECB vector \{index + 1}")
   }
 }
