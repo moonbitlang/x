@@ -76,10 +76,10 @@ pub fn from_bytes(bytes : Bytes) -> UUID raise Error {
 /// The UUID as a 16-byte string.
 pub fn UUID::to_bytes(self : UUID) -> Bytes {
   let result = FixedArray::make(16, b'\x00')
-  for i = 0; i < 8; i = i + 1 {
+  for i in 0..<8 {
     result[i] = (self.hi.reinterpret_as_uint64() >> ((7 - i) * 8)).to_byte()
   }
-  for i = 8; i < 16; i = i + 1 {
+  for i in 8..<16 {
     result[i] = (self.lo.reinterpret_as_uint64() >> ((15 - i) * 8)).to_byte()
   }
   // move the result ownnership to Bytes
@@ -235,15 +235,7 @@ pub fn UUID::to_string(self : UUID) -> String {
     .reinterpret_as_uint64()
     .to_string(radix=16)
     .pad_start(16, '0')
-  hi[:8].to_owned() +
-  "-" +
-  hi[8:12].to_owned() +
-  "-" +
-  hi[12:16].to_owned() +
-  "-" +
-  lo[:4].to_owned() +
-  "-" +
-  lo[4:].to_owned()
+  "\{hi[:8]}-\{hi[8:12]}-\{hi[12:16]}-\{lo[:4]}-\{lo[4:]}"
 }
 
 ///|
