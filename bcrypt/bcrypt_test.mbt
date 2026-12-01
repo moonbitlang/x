@@ -14,24 +14,7 @@
 
 ///|
 fn reference_salt() -> Bytes {
-  Bytes::from_array([
-    (0x71).to_byte(),
-    (0xd7).to_byte(),
-    (0x9f).to_byte(),
-    (0x82).to_byte(),
-    (0x18).to_byte(),
-    (0xa3).to_byte(),
-    (0x92).to_byte(),
-    (0x59).to_byte(),
-    (0xa7).to_byte(),
-    (0xa2).to_byte(),
-    (0x9a).to_byte(),
-    (0xab).to_byte(),
-    (0xb2).to_byte(),
-    (0xdb).to_byte(),
-    (0xaf).to_byte(),
-    (0xc3).to_byte(),
-  ])
+  b"\x71\xD7\x9F\x82\x18\xA3\x92\x59\xA7\xA2\x9A\xAB\xB2\xDB\xAF\xC3"
 }
 
 ///|
@@ -51,24 +34,7 @@ test "hash reference vectors" {
   )
   assert_eq(
     @bcrypt.hash(
-      password=Bytes::from_array([
-        (1).to_byte(),
-        (2).to_byte(),
-        (3).to_byte(),
-        (4).to_byte(),
-        (5).to_byte(),
-        (6).to_byte(),
-        (7).to_byte(),
-        (8).to_byte(),
-        (9).to_byte(),
-        (10).to_byte(),
-        (11).to_byte(),
-        (12).to_byte(),
-        (13).to_byte(),
-        (14).to_byte(),
-        (15).to_byte(),
-        (16).to_byte(),
-      ]),
+      password=b"\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0A\x0B\x0C\x0D\x0E\x0F\x10",
       salt~,
       cost=5,
     ),
@@ -88,23 +54,23 @@ test "password length boundaries at 71, 72, and 73 bytes" {
   assert_eq(@bcrypt.hash(password=a71, salt~, cost=5), hash71)
   assert_eq(@bcrypt.hash(password=a72, salt~, cost=5), hash72)
   assert_eq(@bcrypt.hash(password=a73, salt~, cost=5), hash72)
-  assert_eq(@bcrypt.verify(password=a71, hashed=hash71), true)
-  assert_eq(@bcrypt.verify(password=a71, hashed=hash72), false)
-  assert_eq(@bcrypt.verify(password=a72, hashed=hash72), true)
-  assert_eq(@bcrypt.verify(password=a73, hashed=hash72), true)
+  assert_true(@bcrypt.verify(password=a71, hashed=hash71))
+  assert_false(@bcrypt.verify(password=a71, hashed=hash72))
+  assert_true(@bcrypt.verify(password=a72, hashed=hash72))
+  assert_true(@bcrypt.verify(password=a73, hashed=hash72))
   // The 72nd byte participates; bytes starting at the 73rd are ignored.
-  assert_eq(@bcrypt.verify(password=a71 + b"b", hashed=hash72), false)
-  assert_eq(@bcrypt.verify(password=a72 + b"b", hashed=hash72), true)
-  assert_eq(@bcrypt.verify(password=a72 + b"bcdefghi", hashed=hash72), true)
+  assert_false(@bcrypt.verify(password=a71 + b"b", hashed=hash72))
+  assert_true(@bcrypt.verify(password=a72 + b"b", hashed=hash72))
+  assert_true(@bcrypt.verify(password=a72 + b"bcdefghi", hashed=hash72))
 }
 
 ///|
 test "verify accepts 2b and 2y" {
   let hash = "$2b$05$abcdefghijklmnopqrstuuWG29KuyeAicPCJODk1zjyGvyQUU2awu"
   let y_hash = "$2y$05$abcdefghijklmnopqrstuuWG29KuyeAicPCJODk1zjyGvyQUU2awu"
-  assert_eq(@bcrypt.verify(password=b"password", hashed=hash), true)
-  assert_eq(@bcrypt.verify(password=b"wrong", hashed=hash), false)
-  assert_eq(@bcrypt.verify(password=b"password", hashed=y_hash), true)
+  assert_true(@bcrypt.verify(password=b"password", hashed=hash))
+  assert_false(@bcrypt.verify(password=b"wrong", hashed=hash))
+  assert_true(@bcrypt.verify(password=b"password", hashed=y_hash))
 }
 
 ///|
@@ -154,16 +120,15 @@ test "invalid inputs are rejected" {
 ///|
 test "verify rejects tampered digests" {
   let hash = "$2b$04$abcdefghijklmnopqrstuughE8Ev8uGFaUgY2cNEySvxngrb/Jzdm"
-  assert_eq(@bcrypt.verify(password=b"password", hashed=hash), true)
+  assert_true(@bcrypt.verify(password=b"password", hashed=hash))
   // The digest occupies offsets 29..59. '.' also preserves valid padding
   // at the last character while changing the encoded digest bits.
   for index in [29, 44, 59] {
     let tampered = "\{hash[:index]}.\{hash[index + 1:]}"
     assert_eq(tampered.length(), 60)
     assert_true(tampered != hash)
-    assert_eq(
+    assert_false(
       @bcrypt.verify(password=b"password", hashed=tampered),
-      false,
       msg="digest offset \{index}",
     )
   }
