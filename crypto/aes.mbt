@@ -276,7 +276,7 @@ fn aes_encrypt_state(schedule : AesSchedule, state : Array[Byte]) -> Unit {
 ///|
 fn aes_decrypt_state(schedule : AesSchedule, state : Array[Byte]) -> Unit {
   aes_add_round_key(state, schedule.round_keys, schedule.rounds)
-  for round = schedule.rounds - 1; round > 0; round = round - 1 {
+  for round in (schedule.rounds - 1)>=..1 {
     aes_inv_shift_rows(state)
     aes_inv_sub_bytes(state)
     aes_add_round_key(state, schedule.round_keys, round)
