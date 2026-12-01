@@ -554,8 +554,7 @@ pub fn from_double(value : Double) -> Rational64 raise RationalError {
     }
 
     // Close enough?
-    let (n_f, d_f) = (n.to_double(), d.to_double())
-    if (n_f / d_f - value).abs() < max_error {
+    if (n.to_double() / d.to_double() - value).abs() < max_error {
       break
     }
 

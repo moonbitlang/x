@@ -34,9 +34,10 @@ fn int64_product_fits(x : Int64, y : Int64) -> Bool {
   let x_abs = x.unsigned_abs()
   let y_abs = y.unsigned_abs()
   guard x_abs != 0UL && y_abs != 0UL && y != 1L else { true }
-  let limit = {
-    guard (x < 0L) == (y < 0L) else { 0x8000_0000_0000_0000UL }
+  let limit = if (x < 0L) == (y < 0L) {
     0x7FFF_FFFF_FFFF_FFFFUL
+  } else {
+    0x8000_0000_0000_0000UL
   }
   guard x_abs.clz() + y_abs.clz() < 65 else { true }
   x_abs <= limit / y_abs
