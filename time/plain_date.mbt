@@ -270,8 +270,7 @@ pub fn PlainDate::with_year(
     return self
   }
   if validate_year(year) {
-    let new_date = create_from_valid(year, self.month, self.day)
-    new_date
+    create_from_valid(year, self.month, self.day)
   } else {
     fail(invalid_date_err)
   }
@@ -287,8 +286,7 @@ pub fn PlainDate::with_month(
     return self
   }
   if validate_month(month) {
-    let new_date = create_from_valid(self.year, month, self.day)
-    new_date
+    create_from_valid(self.year, month, self.day)
   } else {
     fail(invalid_date_err)
   }
@@ -304,8 +302,7 @@ pub fn PlainDate::with_day(
     return self
   }
   if validate_day(self.year, self.month, day) {
-    let new_date = create_from_valid(self.year, self.month, day)
-    new_date
+    create_from_valid(self.year, self.month, day)
   } else {
     fail(invalid_date_err)
   }
@@ -334,8 +331,7 @@ pub fn PlainDate::add_years(
   }
   let new_year = checked_add_int64(self.year.to_int64(), years).to_int()
   if validate_year(new_year) {
-    let new_date = create_from_valid(new_year, self.month, self.day)
-    new_date
+    create_from_valid(new_year, self.month, self.day)
   } else {
     fail(invalid_date_err)
   }
@@ -399,9 +395,7 @@ pub fn PlainDate::add_period(
   self : PlainDate,
   period : Period,
 ) -> PlainDate raise Error {
-  let mut d = self
-  d = d.add_months(period.to_total_months()).add_days(period.days().to_int64())
-  d
+  self.add_months(period.to_total_months()).add_days(period.days().to_int64())
 }
 
 ///|
@@ -465,12 +459,8 @@ let days_zero_year_to_unix_epoch : Int64 = 5L * days_per_400_years -
 
 ///|
 fn create_from_valid(year : Int32, month : Int32, day : Int32) -> PlainDate {
-  let mut d = day
   let max_day = calc_days_in_month(year, month)
-  if d > max_day {
-    d = max_day
-  }
-  { year, month, day: d, }
+  { year, month, day: day.min(max_day), }
 }
 
 ///|

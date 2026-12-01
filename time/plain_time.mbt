@@ -152,10 +152,9 @@ pub fn PlainTime::nanosecond(self : PlainTime) -> Int32 {
 ///|
 /// Returns the total seconds of this time.
 pub fn PlainTime::second_of_day(self : PlainTime) -> Int32 {
-  let sec = self.hour * seconds_per_hour.to_int() +
-    self.minute * seconds_per_minute.to_int() +
-    self.second
-  sec
+  self.hour * seconds_per_hour.to_int() +
+  self.minute * seconds_per_minute.to_int() +
+  self.second
 }
 
 ///|
