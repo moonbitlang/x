@@ -40,20 +40,16 @@
 /// ```
 pub fn encode(encoding : Encoding, src : String) -> Bytes {
   // NOTE: special case: MoonBit String are already valid UTF16(LE) bytes
-  match encoding {
+  let write = match encoding {
+    UTF8 => Buffer::write_char_utf8
+    UTF16BE => Buffer::write_char_utf16be
     UTF16 | UTF16LE => {
       let arr = FixedArray::make(src.length() * 2, b'\x00')
       arr.blit_from_string(0, src, 0, src.length())
       return arr.unsafe_reinterpret_as_bytes()
     }
-    _ => ()
   }
   let new_buf = Buffer(capacity=src.length() * 4)
-  let write = match encoding {
-    UTF8 => Buffer::write_char_utf8
-    UTF16BE => Buffer::write_char_utf16be
-    _ => abort("unreachable")
-  }
   for char in src {
     // SAFETY: Assume String are always valid UTF16LE
     write(new_buf, char)
