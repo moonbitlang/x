@@ -53,7 +53,7 @@ test "whole file helpers and byte views" {
 ///|
 test "path views Unicode names and sync modes" {
   let owned_path = file_test_path() + "_月🌙"
-  let wrapped = "__" + owned_path + "__"
+  let wrapped = "__\{owned_path}__"
   let path = wrapped[2:wrapped.length() - 2]
   defer (@fs.remove_file(owned_path) catch { _ => () })
   for sync in [@fs.SyncMode::NoSync, Data, Full] {

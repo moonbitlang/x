@@ -42,9 +42,7 @@ test "whole-file errors retain operation path and OS explanation" {
     let explanation = message.split(": ").last().unwrap()
     assert_true(explanation.length() > 0)
     assert_true(
-      explanation
-      .iter()
-      .any(ch => {
+      explanation.any(ch => {
         (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch > '\u{7f}'
       }),
     )
