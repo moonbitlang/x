@@ -158,7 +158,7 @@ test "verify rejects tampered digests" {
   // The digest occupies offsets 29..59. '.' also preserves valid padding
   // at the last character while changing the encoded digest bits.
   for index in [29, 44, 59] {
-    let tampered = hash[:index].to_owned() + "." + hash[index + 1:].to_owned()
+    let tampered = "\{hash[:index]}.\{hash[index + 1:]}"
     assert_eq(tampered.length(), 60)
     assert_true(tampered != hash)
     assert_eq(
@@ -207,9 +207,7 @@ test "invalid cost digits and separators are rejected" {
   let hash = "$2b$04$abcdefghijklmnopqrstuughE8Ev8uGFaUgY2cNEySvxngrb/Jzdm"
   // Replace each cost digit and each '$' separator independently.
   for index in [4, 5, 0, 3, 6] {
-    let invalid_hash = hash[:index].to_owned() +
-      "x" +
-      hash[index + 1:].to_owned()
+    let invalid_hash = "\{hash[:index]}x\{hash[index + 1:]}"
     assert_eq(invalid_hash.length(), 60)
     try @bcrypt.verify(password=b"password", hashed=invalid_hash) catch {
       err => assert_true(err is InvalidHashFormat, msg="hash offset \{index}")
@@ -223,9 +221,7 @@ test "invalid cost digits and separators are rejected" {
 test "invalid digest Base64 characters are rejected" {
   let hash = "$2b$04$abcdefghijklmnopqrstuughE8Ev8uGFaUgY2cNEySvxngrb/Jzdm"
   for index in [29, 44, 59] {
-    let invalid_hash = hash[:index].to_owned() +
-      "!" +
-      hash[index + 1:].to_owned()
+    let invalid_hash = "\{hash[:index]}!\{hash[index + 1:]}"
     assert_eq(invalid_hash.length(), 60)
     try @bcrypt.verify(password=b"password", hashed=invalid_hash) catch {
       err => assert_true(err is InvalidBase64, msg="digest offset \{index}")
