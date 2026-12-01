@@ -36,7 +36,7 @@ fn lex_string(ctx : ParseContext, quote : Char) -> String raise ParseError {
           Some('\n' | '\u{2028}' | '\u{2029}') => ()
           Some('\r') =>
             if ctx.offset < ctx.end_offset &&
-              ctx.input.code_unit_at(ctx.offset).to_int() == '\n'.to_int() {
+              ctx.input.code_unit_at(ctx.offset) == '\n' {
               ctx.offset += 1
             }
           Some('b') => buf.write_char('\b')
@@ -88,7 +88,7 @@ fn lex_string(ctx : ParseContext, quote : Char) -> String raise ParseError {
 ///|
 fn lex_hex_digits(ctx : ParseContext, n : Int32) -> Int32 raise ParseError {
   let mut r = 0
-  for i = 0; i < n; i = i + 1 {
+  for _ in 0..<n {
     match read_char(ctx) {
       Some(c) =>
         if c >= 'A' {
