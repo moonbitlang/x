@@ -47,3 +47,12 @@ test "stream_to_word wraps input" {
   assert_eq(word, 0x61626361U)
   assert_eq(offset, 1)
 }
+
+///|
+test "error display" {
+  inspect(InvalidCost(3), content="InvalidCost(3)")
+  inspect(InvalidSaltLength(5), content="InvalidSaltLength(5)")
+  inspect(InvalidHashFormat, content="InvalidHashFormat")
+  inspect(UnsupportedVersion("2a"), content="UnsupportedVersion(2a)")
+  inspect(InvalidBase64, content="InvalidBase64")
+}

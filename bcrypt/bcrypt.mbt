@@ -96,23 +96,11 @@ pub extend BcryptError with Debug::{to_repr}
 ///|
 pub impl Show for BcryptError with fn output(self, logger) {
   match self {
-    InvalidCost(n) => {
-      logger.write_string("InvalidCost(")
-      logger.write_object(n)
-      logger.write_string(")")
-    }
-    InvalidSaltLength(n) => {
-      logger.write_string("InvalidSaltLength(")
-      logger.write_object(n)
-      logger.write_string(")")
-    }
-    InvalidHashFormat => logger.write_string("InvalidHashFormat")
-    UnsupportedVersion(v) => {
-      logger.write_string("UnsupportedVersion(")
-      logger.write_string(v)
-      logger.write_string(")")
-    }
-    InvalidBase64 => logger.write_string("InvalidBase64")
+    InvalidCost(n) => logger <+ "InvalidCost(\{n})"
+    InvalidSaltLength(n) => logger <+ "InvalidSaltLength(\{n})"
+    InvalidHashFormat => logger <+ "InvalidHashFormat"
+    UnsupportedVersion(v) => logger <+ "UnsupportedVersion(\{v})"
+    InvalidBase64 => logger <+ "InvalidBase64"
   }
 }
 
