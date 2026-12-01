@@ -35,7 +35,7 @@ fn fixture(
   }
   out.write_bytesview(b"TZif")
   out.write_byte(version)
-  out.write_bytesview(Bytes::makei(15, _ => b'\x00'))
+  out.write_bytesview(Bytes::make(15, b'\x00'))
   for
     count in [
       uts.length(),
