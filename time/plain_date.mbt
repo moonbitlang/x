@@ -205,20 +205,10 @@ pub fn PlainDate::day(self : PlainDate) -> Int32 {
 ///|
 /// Returns the weekday.
 pub fn PlainDate::weekday(self : PlainDate) -> Weekday {
-  // Zeller's congruence
-  // https://en.wikipedia.org/wiki/Zeller%27s_congruence
-  let mut y = self.year
-  let mut m = self.month
-  let q = self.day
-  if m < 3 {
-    m += 12
-    y -= 1
-  }
-  let k = y % 100
-  let j = y / 100
-  let h = (q + 13 * (m + 1) / 5 + k + k / 4 + j / 4 + 5 * j) % 7
-  let week_day = (h + 5) % 7 + 1
-  Weekday::new(week_day).unwrap()
+  // Unix day 0, 1970-01-01, was a Thursday (weekday 4). The remainder can be
+  // negative before the epoch, so normalize it into 0..6 before adding one.
+  let week_day = ((self.to_unix_day() + 3L) % 7L + 7L) % 7L + 1L
+  Weekday::new(week_day.to_int()).unwrap()
 }
 
 ///|
