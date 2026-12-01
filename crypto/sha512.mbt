@@ -149,7 +149,7 @@ fn SHA512::transform(
 ///|
 pub fn SHA512::update_from_iter(self : SHA512, data : Iter[Byte]) -> Unit {
   let w = FixedArray::make(16, 0UL)
-  data.each(fn(b) {
+  for b in data {
     self.buf[self.buf_index] = b
     self.buf_index += 1
     if self.buf_index == 128 {
@@ -161,7 +161,7 @@ pub fn SHA512::update_from_iter(self : SHA512, data : Iter[Byte]) -> Unit {
       }
       SHA512::transform(self.buf, self.reg, w)
     }
-  })
+  }
 }
 
 ///|

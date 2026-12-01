@@ -132,7 +132,7 @@ fn SHA256::transform(
 ///|
 pub fn SHA256::update_from_iter(self : SHA256, data : Iter[Byte]) -> Unit {
   let w = FixedArray::make(16, 0U)
-  data.each(fn(b) {
+  for b in data {
     self.buf[self.buf_index] = b
     self.buf_index += 1
     if self.buf_index == 64 {
@@ -140,7 +140,7 @@ pub fn SHA256::update_from_iter(self : SHA256, data : Iter[Byte]) -> Unit {
       self.len += 512UL
       SHA256::transform(self.buf, self.reg, w)
     }
-  })
+  }
 }
 
 ///|

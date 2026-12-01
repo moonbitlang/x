@@ -71,13 +71,13 @@ fn arr_u32_to_u8be_into(
   offset : Int32,
 ) -> Unit {
   let mut idx = offset
-  x.each(fn(d) {
+  for d in x {
     buffer[idx + 0] = (d >> 24).to_byte()
     buffer[idx + 1] = (d >> 16).to_byte()
     buffer[idx + 2] = (d >> 8).to_byte()
     buffer[idx + 3] = d.to_byte()
     idx += 4
-  })
+  }
 }
 
 ///|
@@ -87,13 +87,13 @@ fn arr_u32_to_u8le_into(
   offset : Int32,
 ) -> Unit {
   let mut idx = offset
-  x.each(fn(d) {
+  for d in x {
     buffer[idx + 0] = d.to_byte()
     buffer[idx + 1] = (d >> 8).to_byte()
     buffer[idx + 2] = (d >> 16).to_byte()
     buffer[idx + 3] = (d >> 24).to_byte()
     idx += 4
-  })
+  }
 }
 
 ///|
@@ -103,7 +103,7 @@ fn arr_u64_to_u8be_into(
   offset : Int32,
 ) -> Unit {
   let mut idx = offset
-  x.each(fn(d) {
+  for d in x {
     buffer[idx + 0] = (d >> 56).to_byte()
     buffer[idx + 1] = (d >> 48).to_byte()
     buffer[idx + 2] = (d >> 40).to_byte()
@@ -113,7 +113,7 @@ fn arr_u64_to_u8be_into(
     buffer[idx + 6] = (d >> 8).to_byte()
     buffer[idx + 7] = d.to_byte()
     idx += 8
-  })
+  }
 }
 
 ///|

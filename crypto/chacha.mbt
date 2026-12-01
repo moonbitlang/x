@@ -406,7 +406,7 @@ fn[K : ByteSource, N : ByteSource] ChaCha::new(
   }
   let key_ = FixedArray::make(8, 0U)
   for i in 0..<8 {
-    key_[i] = (key[i * 4].to_uint() << 0) |
+    key_[i] = key[i * 4].to_uint() |
       (key[i * 4 + 1].to_uint() << 8) |
       (key[i * 4 + 2].to_uint() << 16) |
       (key[i * 4 + 3].to_uint() << 24)

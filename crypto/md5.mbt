@@ -27,23 +27,6 @@ struct MD5 {
 }
 
 ///|
-#inline
-fn load_md5_words(block : FixedArray[Byte], input : FixedArray[UInt32]) -> Unit {
-  // Callers allocate the fixed MD5 block widths, so the unchecked accesses
-  // below stay within block[0..64) and input[0..16).
-  for word_offset in 0..<16 {
-    let offset = word_offset * 4
-    input.unsafe_set(
-      word_offset,
-      block.unsafe_get(offset).to_uint() |
-      (block.unsafe_get(offset + 1).to_uint() << 8) |
-      (block.unsafe_get(offset + 2).to_uint() << 16) |
-      (block.unsafe_get(offset + 3).to_uint() << 24),
-    )
-  }
-}
-
-///|
 pub impl CryptoHasher for MD5 with fn size(_self : MD5) -> Int32 {
   16
 }
@@ -105,6 +88,7 @@ pub fn MD5::new() -> MD5 {
 /// compute MD5 digest from given context
 fn MD5::md5_compute(self : MD5) -> FixedArray[Byte] {
   let data = FixedArray::make(64, Byte::default())
+  let input = FixedArray::make(16, 0U)
   let mut cnt = self.buf_index
   let len = self.len + 8 * cnt.to_uint64()
   // Build the padded final block(s) on a copy so that `finalize` stays
@@ -114,8 +98,7 @@ fn MD5::md5_compute(self : MD5) -> FixedArray[Byte] {
   data[cnt] = b'\x80'
   cnt += 1
   if cnt > 56 {
-    let input = FixedArray::make(16, 0U)
-    load_md5_words(data, input)
+    parse_le_u32x16_into(data, 0, input)
     md5_transform(reg, input)
     data.fill(0)
   }
@@ -123,19 +106,10 @@ fn MD5::md5_compute(self : MD5) -> FixedArray[Byte] {
   for i in 0..<8 {
     data.unsafe_set(56 + i, (len >> (8 * i)).to_byte())
   }
-  let input = FixedArray::make(16, 0U)
-  load_md5_words(data, input)
+  parse_le_u32x16_into(data, 0, input)
   md5_transform(reg, input)
   let digest = FixedArray::make(16, Byte::default())
-  // The MD5 state and digest have fixed four-word and 16-byte widths.
-  for lane in 0..<4 {
-    let word = reg.unsafe_get(lane)
-    let offset = lane * 4
-    digest.unsafe_set(offset, word.to_byte())
-    digest.unsafe_set(offset + 1, (word >> 8).to_byte())
-    digest.unsafe_set(offset + 2, (word >> 16).to_byte())
-    digest.unsafe_set(offset + 3, (word >> 24).to_byte())
-  }
+  arr_u32_to_u8le_into(reg.iter(), digest, 0)
   digest
 }
 
@@ -184,7 +158,7 @@ fn[Data : ByteSource] md5_update(ctx : MD5, data : Data) -> Unit {
     if ctx.buf_index == 64 {
       ctx.len += 512UL
       ctx.buf_index = 0
-      load_md5_words(ctx.buf, input)
+      parse_le_u32x16_into(ctx.buf, 0, input)
       md5_transform(ctx.reg, input)
     }
   }
@@ -196,8 +170,8 @@ fn md5_transform(
   state : FixedArray[UInt32],
   input : FixedArray[UInt32],
 ) -> Unit {
-  // load_md5_words always supplies exactly 16 words; every constant word index
-  // used by the rounds below is therefore in bounds.
+  // parse_le_u32x16_into always supplies exactly 16 words; every constant word
+  // index used by the rounds below is therefore in bounds.
   let mut a = state[0]
   let mut b = state[1]
   let mut c = state[2]

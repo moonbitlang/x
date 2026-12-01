@@ -164,24 +164,16 @@ fn SM3::transform(
 
 ///|
 pub fn SM3::update_from_iter(self : SM3, data : Iter[Byte]) -> Unit {
-  let mut schedule : FixedArray[UInt32]? = None
-  data.each(fn(b) {
+  let schedule = FixedArray::make(68, 0U)
+  for b in data {
     self.buf[self.buf_index] = b
     self.buf_index += 1
     if self.buf_index == 64 {
       self.buf_index = 0
       self.len += 512UL
-      let block_schedule = match schedule {
-        Some(schedule) => schedule
-        None => {
-          let new_schedule = FixedArray::make(68, 0U)
-          schedule = Some(new_schedule)
-          new_schedule
-        }
-      }
-      SM3::transform(self.buf, self.reg, block_schedule)
+      SM3::transform(self.buf, self.reg, schedule)
     }
-  })
+  }
 }
 
 ///|

@@ -195,7 +195,7 @@ fn MD4::transform(
 ///|
 pub fn MD4::update_from_iter(self : MD4, data : Iter[Byte]) -> Unit {
   let input = FixedArray::make(16, 0U)
-  data.each(fn(b) {
+  for b in data {
     self.buf[self.buf_index] = b
     self.buf_index += 1
     if self.buf_index == 64 {
@@ -204,7 +204,7 @@ pub fn MD4::update_from_iter(self : MD4, data : Iter[Byte]) -> Unit {
       parse_le_u32x16_into(self.buf, 0, input)
       MD4::transform(self.reg, input)
     }
-  })
+  }
 }
 
 ///|
