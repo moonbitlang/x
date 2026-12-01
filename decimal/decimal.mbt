@@ -139,12 +139,12 @@ fn parse_decimal_string(s : String) -> Decimal? {
   if s.is_empty() {
     return None
   }
-  let (sign, s) = if s.has_prefix("-") {
-    (-1, s[1:])
-  } else if s.has_prefix("+") {
-    (1, s[1:])
+  let (sign, s) = if s.strip_prefix("-") is Some(rest) {
+    (-1, rest)
+  } else if s.strip_prefix("+") is Some(rest) {
+    (1, rest)
   } else {
-    (1, s[:])
+    (1, s)
   }
   if s.is_empty() {
     return None
@@ -311,8 +311,10 @@ pub fn Decimal::to_string(self : Decimal) -> String {
     "0"
   } else {
     let coeff_str = self.coefficient.to_string()
-    let is_negative = coeff_str.has_prefix("-")
-    let abs_coeff = if is_negative { coeff_str[1:] } else { coeff_str[:] }
+    let (is_negative, abs_coeff) = match coeff_str.strip_prefix("-") {
+      Some(rest) => (true, rest)
+      None => (false, coeff_str[:])
+    }
     if self.scale == 0 {
       coeff_str
     } else if abs_coeff.length() <= self.scale {
