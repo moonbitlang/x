@@ -98,12 +98,10 @@ pub let controls : String = String::from_array(
 
 ///|
 /// All ASCII characters except letters and digits.
-pub let non_alphanumeric : String = {
-  let chars = StringBuilder()
-  for value in 0..<128 {
-    if !(value is ('A'..<='Z' | 'a'..<='z' | '0'..<='9')) {
-      chars.write_char(value.unsafe_to_char())
+pub let non_alphanumeric : String = String::from_array(
+  [
+    for value in 0..<128 if !(value is ('A'..<='Z' | 'a'..<='z' | '0'..<='9')) => {
+      value.unsafe_to_char()
     }
-  }
-  chars.to_string()
-}
+  ],
+)
