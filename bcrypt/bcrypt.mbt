@@ -184,19 +184,18 @@ pub fn verify(password~ : Bytes, hashed~ : String) -> Bool raise BcryptError {
 
 ///|
 fn parse_hash(hash : String) -> ParsedHash raise BcryptError {
-  guard hash is ['$', '2', _, '$', _, _, '$', ..] &&
+  guard hash is ['$', '2', hash2, '$', hash4, hash5, '$', ..] &&
     hash.length() == hash_length else {
     raise InvalidHashFormat
   }
-  let minor = hash.get_char(2).unwrap()
-  if minor != 'b' && minor != 'y' {
-    raise UnsupportedVersion("2\{minor}")
-  } else if !is_ascii_digit_code(hash[4].to_int()) ||
-    !is_ascii_digit_code(hash[5].to_int()) {
+  if hash2 != 'b' && hash2 != 'y' {
+    raise UnsupportedVersion("2\{hash2}")
+  } else if !is_ascii_digit_code(hash4.to_int()) ||
+    !is_ascii_digit_code(hash5.to_int()) {
     raise InvalidHashFormat
   } else {
-    let parsed_cost = (hash[4].to_int() - '0'.to_int()) * 10 +
-      (hash[5].to_int() - '0'.to_int())
+    let parsed_cost = (hash4.to_int() - '0'.to_int()) * 10 +
+      (hash5.to_int() - '0'.to_int())
     if parsed_cost < min_cost || parsed_cost > max_cost {
       raise InvalidCost(parsed_cost)
     } else {
@@ -205,7 +204,7 @@ fn parse_hash(hash : String) -> ParsedHash raise BcryptError {
       if !bcrypt_base64_all_valid(hash.unsafe_substring(start=29, end=60)) {
         raise InvalidBase64
       } else {
-        { minor, cost: parsed_cost, salt_text, salt, }
+        { minor: hash2, cost: parsed_cost, salt_text, salt, }
       }
     }
   }
