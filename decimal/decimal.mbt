@@ -140,9 +140,9 @@ fn parse_decimal_string(s : String) -> Decimal? {
     return None
   }
   let (sign, s) = if s.has_prefix("-") {
-    (-1, s.clamped_view(start=1))
+    (-1, s[1:])
   } else if s.has_prefix("+") {
-    (1, s.clamped_view(start=1))
+    (1, s[1:])
   } else {
     (1, s[:])
   }
@@ -153,7 +153,7 @@ fn parse_decimal_string(s : String) -> Decimal? {
   // Find decimal point
   let dot_index = s.find(".")
   let (integer_part, fractional_part) = match dot_index {
-    Some(i) => (s.clamped_view(end=i), s.clamped_view(start=i + 1))
+    Some(i) => (s[:i], s[i + 1:])
     None => (s, ""[:])
   }
 
@@ -312,24 +312,17 @@ pub fn Decimal::to_string(self : Decimal) -> String {
   } else {
     let coeff_str = self.coefficient.to_string()
     let is_negative = coeff_str.has_prefix("-")
-    let abs_coeff = if is_negative {
-      coeff_str.clamped_view(start=1)
-    } else {
-      coeff_str[:]
-    }
+    let abs_coeff = if is_negative { coeff_str[1:] } else { coeff_str[:] }
     if self.scale == 0 {
       coeff_str
     } else if abs_coeff.length() <= self.scale {
       // Need leading zeros
       let leading_zeros = "0".repeat(self.scale - abs_coeff.length() + 1)
       let with_zeros = leading_zeros + abs_coeff.to_owned()
-      let integer_part = with_zeros.clamped_view(
-        end=with_zeros.length() - self.scale,
-      )
-      let fractional_part = with_zeros.clamped_view(
-        start=with_zeros.length() - self.scale,
-      )
-      let result = integer_part.to_owned() + "." + fractional_part.to_owned()
+      let point = with_zeros.length() - self.scale
+      let integer_part = with_zeros[:point]
+      let fractional_part = with_zeros[point:]
+      let result = "\{integer_part}.\{fractional_part}"
       if is_negative {
         "-" + result
       } else {
@@ -337,13 +330,10 @@ pub fn Decimal::to_string(self : Decimal) -> String {
       }
     } else {
       // Insert decimal point
-      let integer_part = abs_coeff.clamped_view(
-        end=abs_coeff.length() - self.scale,
-      )
-      let fractional_part = abs_coeff.clamped_view(
-        start=abs_coeff.length() - self.scale,
-      )
-      let result = integer_part.to_owned() + "." + fractional_part.to_owned()
+      let point = abs_coeff.length() - self.scale
+      let integer_part = abs_coeff[:point]
+      let fractional_part = abs_coeff[point:]
+      let result = "\{integer_part}.\{fractional_part}"
       if is_negative {
         "-" + result
       } else {
