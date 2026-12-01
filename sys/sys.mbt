@@ -45,11 +45,10 @@ pub fn get_cli_args() -> Array[String] {
 #cfg(target="js")
 #deprecated("Use `@env.args()` from `moonbitlang/core/env` instead. On the JavaScript backend, `@env.args()` returns `process.argv` unchanged, while this function omits `process.argv[0]`, the JavaScript runtime executable.")
 pub fn get_cli_args() -> Array[String] {
-  let args = @env.args()
-  if args.is_empty() {
-    []
+  if @env.args() is [_, .. rest] {
+    rest.to_owned()
   } else {
-    args[1:].to_owned()
+    []
   }
 }
 
