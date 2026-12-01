@@ -99,20 +99,15 @@ test "bytes" {
       #|b"\xc9\x82\xfbh\xdfPL\xa1\x91\xf8\xba\xa2\x04\x09\xe5\xb9"
     ),
   )
-  assert_true(
-    try from_bytes(Bytes::make(15, b'\x00')) catch {
-      _ => true
-    } noraise {
-      _ => false
-    },
-  )
-  assert_true(
-    try from_bytes(Bytes::make(17, b'\x00')) catch {
-      _ => true
-    } noraise {
-      _ => false
-    },
-  )
+  for n in [15, 17] {
+    assert_true(
+      try from_bytes(Bytes::make(n, b'\x00')) catch {
+        _ => true
+      } noraise {
+        _ => false
+      },
+    )
+  }
 }
 
 ///|
@@ -130,6 +125,26 @@ fn hex_char_to_int64(c : Int32) -> Int64 raise Error {
 }
 
 ///|
+/// Reads 16 hexadecimal digits from `hex` starting at `start`, skipping
+/// dashes, and returns the value along with the index just past them.
+fn from_hex_half(hex : String, start : Int32) -> (Int64, Int32) raise Error {
+  for value = 0L, i = start, n = 0; n < 16; {
+    if i >= hex.length() {
+      fail("not enough hexadecimal in UUID string")
+    }
+    let c = hex.code_unit_at(i)
+    if c == '-' {
+      continue value, i + 1, n
+    } else {
+      let d = hex_char_to_int64(c.to_int())
+      continue value | (d << ((15 - n) * 4)), i + 1, n + 1
+    }
+  } nobreak {
+    (value, i)
+  }
+}
+
+///|
 /// Constructs a UUID with the given hexadecimal string.
 ///
 /// This function ignores dashes (`-`) in the given string. The remaining
@@ -138,34 +153,8 @@ fn hex_char_to_int64(c : Int32) -> Int64 raise Error {
 pub fn from_hex(hex : String) -> UUID raise Error {
   // XXX: ideally we should use strconv here, but we don't have sufficient
   // tooling around String yet
-  let (hi, i) = for hi = 0L, i = 0, n = 0; n < 16; {
-    if i >= hex.length() {
-      fail("not enough hexadecimal in UUID string")
-    }
-    let c = hex.code_unit_at(i)
-    if c == '-' {
-      continue hi, i + 1, n
-    } else {
-      let d = hex_char_to_int64(c.to_int())
-      continue hi | (d << ((15 - n) * 4)), i + 1, n + 1
-    }
-  } nobreak {
-    (hi, i)
-  }
-  let (lo, i) = for lo = 0L, i = i, n = 0; n < 16; {
-    if i >= hex.length() {
-      fail("not enough hexadecimal in UUID string")
-    }
-    let c = hex.code_unit_at(i)
-    if c == '-' {
-      continue lo, i + 1, n
-    } else {
-      let d = hex_char_to_int64(c.to_int())
-      continue lo | (d << ((15 - n) * 4)), i + 1, n + 1
-    }
-  } nobreak {
-    (lo, i)
-  }
+  let (hi, i) = from_hex_half(hex, 0)
+  let (lo, i) = from_hex_half(hex, i)
   if i == hex.length() {
     { hi, lo, }
   } else {
@@ -186,8 +175,6 @@ let dash : Int32 = '-'.to_int()
 ///|
 #cfg(not(target="js"))
 let segments : ReadOnlyArray[Int32] = [8, 4, 4, 0, 4, 12]
-
-// XXX: use sum() instead; weird `moon fmt`
 
 ///|
 #cfg(not(target="js"))

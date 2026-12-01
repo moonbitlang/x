@@ -70,11 +70,7 @@ pub fn UUID::variant(self : UUID) -> Variant {
   if (self.lo & (0x8000L << 48)) == 0L {
     ReservedNCS
   } else if (self.lo & (0x4000L << 48)) == 0L {
-    RFC4122(
-      Version::from_int64(
-        (self.hi.reinterpret_as_uint64() >> 12).reinterpret_as_int64() & 0xfL,
-      ),
-    )
+    RFC4122(Version::from_int64((self.hi >> 12) & 0xfL))
   } else if (self.lo & (0x2000L << 48)) == 0L {
     ReservedMicrosoft
   } else {
