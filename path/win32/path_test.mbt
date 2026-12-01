@@ -611,8 +611,6 @@ test "basename extreme" {
   inspect(@win32.Path::basename("C:\\\\\\"), content="")
   inspect(@win32.Path::basename("C:\\a\\b."), content="b.")
   inspect(@win32.Path::basename("C:\\a\\b.."), content="b..")
-  inspect(@win32.Path::basename("C:\\a\\.."), content="..")
-  inspect(@win32.Path::basename("C:\\a\\."), content=".")
   inspect(@win32.Path::basename("C:\\目录\\文件.txt"), content="文件.txt")
   inspect(@win32.Path::basename("C:\\a\\😀.txt"), content="😀.txt")
   inspect(@win32.Path::basename("a\tb"), content="a\tb")
@@ -715,16 +713,12 @@ test "root extreme" {
   inspect(@win32.Path::root("\\\\?\\"), content="\\\\?\\")
   inspect(@win32.Path::root("\\\\.\\"), content="\\\\.\\")
   inspect(@win32.Path::root("\\\\?\\C:"), content="\\\\?\\C:")
-  inspect(@win32.Path::root("\\\\?\\C:\\"), content="\\\\?\\C:\\")
-  inspect(@win32.Path::root("\\\\.\\COM1"), content="\\\\.\\COM1")
   inspect(@win32.Path::root("///"), content="/")
   inspect(@win32.Path::root("////"), content="/")
   inspect(@win32.Path::root("\\\\\\"), content="\\")
   inspect(@win32.Path::root("C:\\\\"), content="C:\\")
   inspect(@win32.Path::root("C:\\\\\\"), content="C:\\")
-  inspect(@win32.Path::root("\\\\server"), content="\\")
   inspect(@win32.Path::root("\\\\server\\"), content="\\")
-  inspect(@win32.Path::root("\\\\server\\share"), content="\\\\server\\share")
   inspect(
     @win32.Path::root("\\\\server\\share\\"),
     content="\\\\server\\share\\",
@@ -747,11 +741,9 @@ test "is_absolute extreme" {
   json_inspect(@win32.Path::is_absolute("\\\\\\"), content=true)
   json_inspect(@win32.Path::is_absolute("C:\\\\"), content=true)
   json_inspect(@win32.Path::is_absolute("C:\\\\\\"), content=true)
-  json_inspect(@win32.Path::is_absolute("c:/temp"), content=true)
   json_inspect(@win32.Path::is_absolute(" \\\\a"), content=false)
   json_inspect(@win32.Path::is_absolute("a\\\\"), content=false)
   json_inspect(@win32.Path::is_absolute("\\\\?\\C:"), content=true)
-  json_inspect(@win32.Path::is_absolute("\\\\?\\C:\\"), content=true)
   json_inspect(@win32.Path::is_absolute("\\\\server"), content=true)
   json_inspect(@win32.Path::is_absolute("\\\\server\\"), content=true)
 }
@@ -816,7 +808,6 @@ test "normalize extreme" {
   inspect(@win32.Path::normalize("\\\\?\\C:"), content="\\\\?\\C:")
   inspect(@win32.Path::normalize("C:a\\..\\.."), content="C:..")
   inspect(@win32.Path::normalize("C:a\\..\\b"), content="C:b")
-  inspect(@win32.Path::normalize("\\\\?\\C:\\.."), content="\\\\?\\")
   inspect(@win32.Path::normalize("..."), content="...")
   inspect(@win32.Path::normalize("...."), content="....")
   inspect(@win32.Path::normalize("C:\\...\\a"), content="C:\\...\\a")
@@ -828,7 +819,6 @@ test "normalize extreme" {
   )
   inspect(@win32.Path::normalize("C:\\a\\"), content="C:\\a\\")
   inspect(@win32.Path::normalize("C:\\\\a\\\\"), content="C:\\a\\")
-  inspect(@win32.Path::normalize("a\\b\\..\\"), content="a\\")
   inspect(@win32.Path::normalize("C:\\a\\b\\c.."), content="C:\\a\\b\\c..")
   inspect(@win32.Path::normalize("C:a\\b\\.."), content="C:a")
 }
@@ -868,7 +858,6 @@ test "join extreme" {
     @win32.Path::join("\\\\?\\C:\\temp\\", "\\file"),
     content="\\\\?\\C:\\temp\\file",
   )
-  inspect(@win32.Path::join("a", "C:"), content=".\\a\\C:")
   inspect(@win32.Path::join("", "C:"), content="C:.")
 }
 

@@ -324,15 +324,11 @@ fn parse_unc_path(path : StringView, trailing_separator : Bool) -> WinPath? {
     Some(hostname_end) => {
       let share_start = skip_win_separators(path, hostname_end)
       guard share_start < path.length() else { return None }
-      let share_end = match find_next_win_sep(path, share_start) {
-        Some(index) => index
-        _ => path.length()
-      }
+      let share_end = find_next_win_sep(path, share_start).unwrap_or(
+        path.length(),
+      )
       let root_end = share_end + (if share_end < path.length() { 1 } else { 0 })
-      let component_start = {
-        guard share_end < path.length() else { path.length() }
-        skip_win_separators(path, share_end)
-      }
+      let component_start = skip_win_separators(path, share_end)
       let components = parse_windows_components(
         path,
         component_start,
@@ -375,7 +371,7 @@ fn parse_drive_root_relative(
   trailing_separator : Bool,
 ) -> WinPath {
   if start_with_win_drive(path) {
-    let letter = path[0:1].get_char(0).unwrap()
+    let letter = path.get_char(0).unwrap()
     guard path.length() > 2 && is_win_sep_at(path, 2) else {
       let components = parse_windows_components(path, 2, allow_above_root=true)
       return {
