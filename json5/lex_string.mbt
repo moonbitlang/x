@@ -53,7 +53,7 @@ fn lex_string(ctx : ParseContext, quote : Char) -> String raise ParseError {
               None => ()
               Some(c) => {
                 ctx.offset -= 1
-                if c >= '0' && c <= '9' {
+                if c is ('0'..<='9') {
                   invalid_char(ctx)
                 }
               }
@@ -69,7 +69,7 @@ fn lex_string(ctx : ParseContext, quote : Char) -> String raise ParseError {
             buf.write_char(Int32::unsafe_to_char(c))
           }
           Some(c) => {
-            if c >= '1' && c <= '9' {
+            if c is ('1'..<='9') {
               invalid_char(ctx, shift=-1)
             }
             buf.write_char(c)
