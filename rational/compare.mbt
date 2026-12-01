@@ -79,19 +79,11 @@ fn compare_positive_fractions(
     let remainder2 = numerator2 % denominator2
     let quotient_order = quotient1.compare(quotient2)
     guard quotient_order == 0 else {
-      let order = {
-        guard reverse else { quotient_order }
-        -quotient_order
-      }
-      break order
+      break if reverse { -quotient_order } else { quotient_order }
     }
     let remainder_order = remainder1.compare(remainder2)
     guard remainder1 != 0UL && remainder2 != 0UL else {
-      let order = {
-        guard reverse else { remainder_order }
-        -remainder_order
-      }
-      break order
+      break if reverse { -remainder_order } else { remainder_order }
     }
     continue denominator1, remainder1, denominator2, remainder2, !reverse
   }

@@ -78,10 +78,7 @@ pub fn[T : Integral] new(numerator : T, denominator : T) -> Rational[T]? {
     let g = gcd(bn, bd)
     let bn = bn / g
     let bd = bd / g
-    let (bn, bd) = {
-      guard bd < 0N else { (bn, bd) }
-      (-bn, -bd)
-    }
+    let (bn, bd) = if bd < 0N { (-bn, -bd) } else { (bn, bd) }
     match (T::from_bigint(bn), T::from_bigint(bd)) {
       (Some(n), Some(d)) => Some({ numerator: n, denominator: d, })
       _ => None
@@ -532,7 +529,7 @@ pub fn from_double(value : Double) -> Rational64 raise RationalError {
     let f = q - a_f
 
     // Prevent overflow
-    if !(a == 0L) &&
+    if a != 0L &&
       (
         n1 > t_max / a ||
         d1 > t_max / a ||
@@ -548,7 +545,7 @@ pub fn from_double(value : Double) -> Rational64 raise RationalError {
     n1 = n
     d1 = d
     let g = gcd(n1, d1)
-    if !(g == 0L) {
+    if g != 0L {
       n1 = n1 / g
       d1 = d1 / g
     }
