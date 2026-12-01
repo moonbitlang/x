@@ -88,7 +88,7 @@ test "scalar continuation preserves the decoded prefix and padding behavior" {
         ("Zm8=" + "!".repeat(28), b"fo"),
         ("Zh==" + "!".repeat(28), b"f"),
       ] {
-      let text = "prefix" + encoded + tail + "suffix"
+      let text = "prefix\{encoded}\{tail}suffix"
       let input = text[6:6 + encoded.length() + tail.length()]
       assert_eq(decode(input, url_safe~), prefix + expected)
     }
@@ -106,7 +106,7 @@ test "scalar continuation reports the first invalid character after full blocks"
         // Keep the length divisible by four to exercise SIMD before the error;
         // a second invalid character must not replace the first reported one.
         let body = body + "!".repeat(32 - body.length() % 4)
-        let text = "prefix" + body + "suffix"
+        let text = "prefix\{body}suffix"
         try decode(text[6:6 + body.length()], url_safe~) catch {
           InvalidChar(actual) => assert_eq(actual, ch)
         } noraise {

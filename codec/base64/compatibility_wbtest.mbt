@@ -70,7 +70,7 @@ test "invalid Unicode reports the complete character at every block position" {
   for position in 0..<70 {
     let prefix = "A".repeat(position)
     for ch in ['😀', '中', '\uFFFF', '\u0000', ' ', '\n'] {
-      let text = "prefix" + prefix + ch.to_string() + "AAAA"
+      let text = "prefix\{prefix}\{ch}AAAA"
       for url_safe in [false, true] {
         try decode(text[6:], url_safe~) catch {
           InvalidChar(actual) => assert_eq(actual, ch)
