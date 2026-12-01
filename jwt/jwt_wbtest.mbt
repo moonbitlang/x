@@ -34,13 +34,6 @@ const UnicodeFixture : String = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0ZXN0Ij
 const WhitespaceFixture : String = "ew0KICJ0eXAiOiJKV1QiLCAiYWxnIjoiSFMyNTYiDQp9.ew0KICJleHAiOjEwMDEsICJ0ZXN0IjoiYmFzaWMiDQp9.v2ky1Oupx8WXJ-Hme67gM4N7DV1S6U2GUVpCMwCvDIs"
 
 ///|
-fn base64url(bytes : Bytes) -> String {
-  @base64.encode(bytes, padding=false)
-  .replace_all(old="+", new="-")
-  .replace_all(old="/", new="_")
-}
-
-///|
 // Sign arbitrary encoded segments so invalid JSON/encoding can be tested with
 // a valid MAC, independently of encode()'s validation and serialization.
 fn signed_segments(header : String, payload : String) -> String {
@@ -50,14 +43,14 @@ fn signed_segments(header : String, payload : String) -> String {
     test_key,
     @utf8.encode(input),
   )
-  "\{input}.\{base64url(Bytes::from_array(signature[:]))}"
+  "\{input}.\{encode_segment(Bytes::from_array(signature[:]))}"
 }
 
 ///|
 fn raw_token(header : String, payload : String) -> String {
   signed_segments(
-    base64url(@utf8.encode(header)),
-    base64url(@utf8.encode(payload)),
+    encode_segment(@utf8.encode(header)),
+    encode_segment(@utf8.encode(payload)),
   )
 }
 
@@ -200,10 +193,10 @@ test "a different key and every modified signature byte are rejected" {
     let changed = decoded.to_fixedarray()
     changed[index] = (changed[index].to_int() ^ 1).to_byte()
     expect_decode_error(
-      "\{header}.\{payload}.\{base64url(Bytes::from_array(changed[:]))}",
+      "\{header}.\{payload}.\{encode_segment(Bytes::from_array(changed[:]))}",
     )
   }
-  let changed_payload = base64url(b"{\"test\":\"changed\",\"exp\":1001}")
+  let changed_payload = encode_segment(b"{\"test\":\"changed\",\"exp\":1001}")
   expect_decode_error("\{header}.\{changed_payload}.\{signature}")
 }
 
@@ -307,8 +300,8 @@ test "unsupported critical extensions and invalid b64 values are rejected" {
 
 ///|
 test "compact token requires three nonempty unpadded Base64URL segments" {
-  let header = base64url(b"{\"alg\":\"HS256\"}")
-  let payload = base64url(b"{\"exp\":1001}")
+  let header = encode_segment(b"{\"alg\":\"HS256\"}")
+  let payload = encode_segment(b"{\"exp\":1001}")
   for token in ["", ".", "..", "a.b", "a.b.c.d", ".a.b", "a..b", "a.b."] {
     expect_decode_error(token)
   }
@@ -336,10 +329,10 @@ test "compact token requires three nonempty unpadded Base64URL segments" {
 
 ///|
 test "signature length is checked separately from valid Base64URL syntax" {
-  let header = base64url(b"{\"alg\":\"HS256\"}")
-  let payload = base64url(b"{\"exp\":1001}")
+  let header = encode_segment(b"{\"alg\":\"HS256\"}")
+  let payload = encode_segment(b"{\"exp\":1001}")
   for length in [1, 16, 31, 33, 64] {
-    let signature = base64url(Bytes::make(length, b'\x00'))
+    let signature = encode_segment(Bytes::make(length, b'\x00'))
     expect_decode_error("\{header}.\{payload}.\{signature}")
   }
 }
@@ -348,7 +341,7 @@ test "signature length is checked separately from valid Base64URL syntax" {
 test "noncanonical Base64URL trailing bits are rejected" {
   // e30 is {}, while e31 has the same decoded bytes with nonzero unused bits.
   expect_decode_error(signed_segments("e31", "e30"))
-  let header = base64url(b"{\"alg\":\"HS256\"}")
+  let header = encode_segment(b"{\"alg\":\"HS256\"}")
   expect_decode_error(signed_segments(header, "e31"))
   // 32 zero bytes encode to 43 As; changing the last sextet to B changes only
   // its two unused bits, which must still be rejected before MAC comparison.
@@ -357,7 +350,7 @@ test "noncanonical Base64URL trailing bits are rejected" {
 
 ///|
 test "authenticated malformed JSON and invalid UTF-8 fail without exposing claims" {
-  let header = base64url(b"{\"alg\":\"HS256\"}")
+  let header = encode_segment(b"{\"alg\":\"HS256\"}")
   for
     invalid in [
       "{", "{\"exp\":}", "{\"exp\":1001} trailing", "{\"x\":\"\\uZZZZ\"}",
@@ -366,7 +359,7 @@ test "authenticated malformed JSON and invalid UTF-8 fail without exposing claim
     expect_decode_error(raw_token("{\"alg\":\"HS256\"}", invalid))
   }
   for bytes in [b"\xFF", b"\xC0\xAF", b"\xED\xA0\x80", b"\xEF\xBB\xBF{}"] {
-    let invalid = base64url(bytes)
+    let invalid = encode_segment(bytes)
     expect_decode_error(signed_segments(invalid, "e30"))
     expect_decode_error(signed_segments(header, invalid))
   }
@@ -734,13 +727,13 @@ test "unrelated application claims are returned without imposing account rules" 
 test "compact token length limit includes header payload separators and signature" {
   // With this fixed 20-character header, 49,103 payload bytes encode to 65,471
   // characters, making the entire token exactly 65,536 ASCII bytes.
-  let header = base64url(b"{\"alg\":\"HS256\"}")
+  let header = encode_segment(b"{\"alg\":\"HS256\"}")
   let prefix = "{\"exp\":1001,\"data\":\""
   let suffix = "\"}"
   let payload = prefix +
     "a".repeat(49103 - prefix.length() - suffix.length()) +
     suffix
-  let token = signed_segments(header, base64url(@utf8.encode(payload)))
+  let token = signed_segments(header, encode_segment(@utf8.encode(payload)))
   assert_eq(token.length(), 65536)
   ignore((decode_at(token, key=test_key, algorithm=HS256, now=1000) : Json))
   expect_decode_error(token + "A")
