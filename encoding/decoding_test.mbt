@@ -382,7 +382,7 @@ test "decoding UTF8 encoded data" {
   assert_eq(buf.to_bytes(), b"\xf0\x9f\x91\x8b\xe5\x86\x8d\xe8\xa7\x81")
   let decoder = @encoding.decoder(UTF8)
   let chars = decoder.decode(buf.to_bytes())
-  debug_inspect(chars.iter().collect(), content="['👋', '再', '见']")
+  debug_inspect(chars.to_array(), content="['👋', '再', '见']")
 }
 
 ///|
@@ -467,7 +467,7 @@ test "decoding UTF8 encoded data with UTF16LE" {
   let chars = decoder.decode(buf.to_bytes())
   // NOTE: Happens to be legal UTF16LE
   debug_inspect(
-    chars.iter().collect(),
+    chars.to_array(),
     content="['럨', '\\u{e691}', 'ꖭ', '鿰', '莏', '룦', '\\u{e6b8}', '뎳', '鿰', '誏']",
   )
 }
