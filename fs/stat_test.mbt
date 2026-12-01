@@ -31,7 +31,7 @@ test "path metadata queries" {
     fail("expected file and directory identities on the runner's NTFS volume")
   }
   @fs.write_string_to_file(path, "Moon")
-  let wrapped = "[" + path + "]"
+  let wrapped = "[\{path}]"
   let view = wrapped[1:wrapped.length() - 1]
   assert_eq(@fs.file_size(view), 4L)
   assert_true(@fs.identity(view, follow_symlink=false) == id)
