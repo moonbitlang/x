@@ -15,7 +15,7 @@
 ///|
 fn add_prefix_zero(s : String, len : Int32) -> String {
   let buf = StringBuilder(capacity=len)
-  for i = s.length(); i < len; i = i + 1 {
+  for _ in s.length()..<len {
     buf.write_char('0')
   }
   buf.write_string(s)
@@ -74,7 +74,7 @@ test "remove_suffix_zero && format_nanos" {
 fn add_suffix_zero(s : StringView, len : Int32) -> String {
   let buf = StringBuilder(capacity=len)
   buf.write_stringview(s)
-  for i = s.length(); i < len; i = i + 1 {
+  for _ in s.length()..<len {
     buf.write_char('0')
   }
   buf.to_string()

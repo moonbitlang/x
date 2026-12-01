@@ -76,7 +76,7 @@ fn Duration::parse_str(str : StringView) -> Duration raise Error {
   let mut seconds = 0L
   let mut nanoseconds = 0L
   let buf = StringBuilder(capacity=0)
-  for i = 2; i < str.length(); i = i + 1 {
+  for i in 2..<str.length() {
     match str.code_unit_at(i) {
       '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '.' | '-' =>
         buf.write_char(str.code_unit_at(i).unsafe_to_char())

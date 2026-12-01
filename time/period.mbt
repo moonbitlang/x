@@ -48,7 +48,7 @@ pub fn Period::from_string(str : String) -> Period raise Error {
   let mut years = 0
   let mut months = 0
   let mut days = 0
-  for i = 1; i < str.length(); i = i + 1 {
+  for i in 1..<str.length() {
     match str.code_unit_at(i) {
       '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '-' =>
         buf.write_char(str.code_unit_at(i).unsafe_to_char())
