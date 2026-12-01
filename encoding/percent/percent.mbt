@@ -98,10 +98,8 @@ pub let controls : String = String::from_array(
 
 ///|
 /// All ASCII characters except letters and digits.
-pub let non_alphanumeric : String = String::from_array(
-  [
-    for value in 0..<128 if !(value is ('A'..<='Z' | 'a'..<='z' | '0'..<='9')) => {
-      value.unsafe_to_char()
-    }
-  ],
-)
+pub let non_alphanumeric : String = "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007" +
+  "\u0008\u0009\u000A\u000B\u000C\u000D\u000E\u000F" +
+  "\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017" +
+  "\u0018\u0019\u001A\u001B\u001C\u001D\u001E\u001F" +
+  " !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~\u007F"

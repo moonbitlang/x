@@ -98,6 +98,17 @@ test "decoding covers all bytes and encoding honors every ASCII member" {
 }
 
 ///|
+test "non_alphanumeric is every ASCII character except letters and digits" {
+  let expected = StringBuilder()
+  for value in 0..<128 {
+    if !(value is ('A'..<='Z' | 'a'..<='z' | '0'..<='9')) {
+      expected.write_char(value.unsafe_to_char())
+    }
+  }
+  assert_eq(@percent.non_alphanumeric, expected.to_string())
+}
+
+///|
 test "views do not decode or encode outside their bounds" {
   let input = "xx%41%42yy"
   assert_eq(@percent.decode(input[2:8]), b"AB")
