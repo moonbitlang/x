@@ -398,15 +398,7 @@ pub fn Decimal::to_double(self : Decimal) -> Double {
 /// ```
 ///
 pub fn Decimal::to_int(self : Decimal) -> Int32? {
-  if self.scale == 0 {
-    Some(self.coefficient.to_int())
-  } else {
-    let divisor = @bigint.BigInt::from_int(10).pow(
-      @bigint.BigInt::from_int(self.scale),
-    )
-    let quotient = self.coefficient / divisor
-    Some(quotient.to_int())
-  }
+  Some(self.to_bigint().to_int())
 }
 
 ///|
@@ -765,14 +757,10 @@ pub impl @json.FromJson for Decimal with fn from_json(json, path) {
       ),
     )
   }
-  let result = Decimal::from_string(s)
-  match result {
-    Some(d) => d
-    None =>
-      raise JsonDecodeError(
-        (path, "Decimal::from_json: invalid decimal string"),
-      )
+  guard Decimal::from_string(s) is Some(d) else {
+    raise JsonDecodeError((path, "Decimal::from_json: invalid decimal string"))
   }
+  d
 }
 
 ///|

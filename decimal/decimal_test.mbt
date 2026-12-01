@@ -433,15 +433,6 @@ test "decimal_error_handling" {
   let invalid3 = @decimal.Decimal::from_string("")
   assert_true(invalid3 is None)
 
-  // Test division by zero
-  // let a = match @decimal.Decimal::from_string("10.0") {
-  //   Some(d) => d
-  //   None => fail("Failed to parse")
-  // }
-  // let zero = @decimal.zero()
-  // let div_result = a.div(zero)
-  // inspect(div_result, content="None")
-
   // Test invalid scale in new
   let invalid_scale1 = @decimal.Decimal::new(123N, -1)
   assert_true(invalid_scale1 is None)
