@@ -23,7 +23,6 @@ fn encode_segment(bytes : Bytes) -> String {
 fn decode_base64url(segment : StringView) -> Bytes raise JwtError {
   // decode_at checks the token's alphabet before splitting it into segments.
   let standard = segment
-    .to_owned()
     .replace_all(old="-", new="+")
     .replace_all(old="_", new="/")
   @base64.decode(standard) catch {

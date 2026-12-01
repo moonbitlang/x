@@ -184,10 +184,7 @@ test "a different key and every modified signature byte are rejected" {
     fail("fixture must have three segments")
   }
   let decoded = @base64.decode(
-    signature
-    .to_owned()
-    .replace_all(old="-", new="+")
-    .replace_all(old="_", new="/"),
+    signature.replace_all(old="-", new="+").replace_all(old="_", new="/"),
   )
   for index in 0..<32 {
     let changed = decoded.to_fixedarray()
