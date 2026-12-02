@@ -138,39 +138,7 @@ impl Show for WinPrefix with fn output(self, logger) {
 ///|
 fn WinPath::output(self : WinPath, logger : &Logger) -> Unit {
   let { prefix, trailing_separator, components, .. } = self
-  let mut prefix_ends_with_sep = false
-  match prefix {
-    Root => {
-      logger.write_char(BackSlash)
-      prefix_ends_with_sep = true
-    }
-    VerbatimRoot => {
-      logger.write_string(VerbatimPrefix)
-      prefix_ends_with_sep = true
-    }
-    DeviceRoot => {
-      logger.write_string(DevicePrefix)
-      prefix_ends_with_sep = true
-    }
-    UNC(hostname~, shared_folder~) => {
-      logger.write_string(UncPrefix)
-      logger.write_string(hostname)
-      logger.write_char(BackSlash)
-      logger.write_string(shared_folder)
-      logger.write_char(BackSlash)
-      prefix_ends_with_sep = true
-    }
-    VolumeLetterRoot(letter) => {
-      logger.write_char(letter)
-      logger.write_string(ColonBackslash)
-      prefix_ends_with_sep = true
-    }
-    VolumeLetter(letter) => {
-      logger.write_char(letter)
-      logger.write_string(":")
-    }
-    None => ()
-  }
+  logger.write_object(prefix)
   match components {
     [] =>
       match prefix {
@@ -183,11 +151,6 @@ fn WinPath::output(self : WinPath, logger : &Logger) -> Unit {
         _ => ()
       }
     [x, .. xs] => {
-      if !prefix_ends_with_sep &&
-        !(prefix is None) &&
-        !(prefix is VolumeLetter(_)) {
-        logger.write_char(BackSlash)
-      }
       logger.write_view(x)
       for component in xs {
         logger.write_char(BackSlash)
@@ -354,8 +317,7 @@ fn parse_unc_path(path : StringView, trailing_separator : Bool) -> WinPath? {
 
 ///|
 fn WinPath::parse(path : StringView) -> WinPath {
-  let trailing_separator = path.length() > 0 &&
-    is_win_sep_at(path, path.length() - 1)
+  let trailing_separator = path is [.., last] && is_win_sep(last)
   guard path.length() >= 2 && is_win_sep_at(path, 0) && is_win_sep_at(path, 1) else {
     return parse_drive_root_relative(path, trailing_separator)
   }

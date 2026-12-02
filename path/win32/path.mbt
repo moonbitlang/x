@@ -390,15 +390,7 @@ fn relative_resolved_paths(from_orig : String, to_orig : String) -> Path {
     ..(Array::make(from_parts.length() - common, "..") : Array[StringView]),
     ..to_parts[common:],
   ]
-  guard !components.is_empty() else { "" }
-  let builder = StringBuilder()
-  for i in 0..<components.length() {
-    if i > 0 {
-      builder.write_char('\\')
-    }
-    builder.write_stringview(components[i])
-  }
-  builder.to_string()
+  components.join("\\")
 }
 
 ///|
