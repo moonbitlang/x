@@ -27,15 +27,15 @@ fn FooterParser::designation(self : FooterParser) -> String raise ParseError {
     self.pos += 1
   }
   let start = self.pos
-  let name = StringBuilder()
-  while self.bytes.get(self.pos) is Some(byte) {
-    let letter = byte is (b'A'..<=b'Z' | b'a'..<=b'z')
-    if !(letter || (quoted && byte is (b'0'..<=b'9' | b'+' | b'-'))) {
-      break
-    }
-    name.write_char(byte.to_int().unsafe_to_char())
-    self.pos += 1
+  let rest = self.bytes[self.pos:]
+  let taken = if quoted {
+    guard rest =~ (reb"^[[:alnum:]\+\-]*" as name) else { b"" }
+    name
+  } else {
+    guard rest =~ (reb"^[[:alpha:]]*" as name) else { b"" }
+    name
   }
+  self.pos += taken.length()
   guard self.pos - start >= 3 else {
     raise ParseError(
       self.base + start,
@@ -45,7 +45,7 @@ fn FooterParser::designation(self : FooterParser) -> String raise ParseError {
   if quoted {
     self.expect(b'>')
   }
-  name.to_string()
+  String::from_array([ for byte in taken => byte.to_int().unsafe_to_char() ])
 }
 
 ///|
