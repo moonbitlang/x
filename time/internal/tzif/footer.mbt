@@ -23,20 +23,17 @@ priv struct FooterParser {
 ///|
 /// `FooterParser` is the target of `lexscan`: it scans `bytes` from `pos`
 /// and writes the end of the match back to `pos`.
-impl @lexbuf.BytesScannable for FooterParser with fn scan_input(self) {
+impl BytesScannable for FooterParser with fn scan_input(self) {
   self.bytes
 }
 
 ///|
-impl @lexbuf.BytesScannable for FooterParser with fn scan_cursor(self) {
+impl BytesScannable for FooterParser with fn scan_cursor(self) {
   self.pos
 }
 
 ///|
-impl @lexbuf.BytesScannable for FooterParser with fn set_scan_cursor(
-  self,
-  cursor,
-) {
+impl BytesScannable for FooterParser with fn set_scan_cursor(self, cursor) {
   self.pos = cursor
 }
 
