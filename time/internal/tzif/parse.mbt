@@ -211,14 +211,13 @@ pub fn parse(bytes : BytesView) -> Data raise ParseError {
       Some(name) => name
       None => {
         let name = designations[name_index:]
-        let name = lexmatch name {
-          (reb"\x00", before=prefix, after=_) => prefix.to_owned()
-          _ =>
-            raise ParseError(
-              name.start_offset() - origin,
-              "unterminated designation",
-            )
+        guard name =~ (reb"\x00", before=prefix) else {
+          raise ParseError(
+            name.start_offset() - origin,
+            "unterminated designation",
+          )
         }
+        let name = prefix.to_owned()
         names[name_index] = Some(name)
         name
       }
