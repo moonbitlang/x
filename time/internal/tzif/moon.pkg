@@ -1,4 +1,8 @@
 import {
+  "moonbitlang/core/lexbuf",
+}
+
+import {
   "moonbitlang/core/buffer",
   "moonbitlang/core/test",
 } for "test"
