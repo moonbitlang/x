@@ -6,31 +6,43 @@ import {
 }
 
 // Values
+#deprecated
 pub let delimiter : Char
 
+#deprecated
 pub let sep : Char
 
 // Errors
 
 // Types and methods
+#deprecated
 #derive(Eq, @debug.Debug)
 pub(all) struct Path(String)
+#deprecated
 pub fn Path::basename(Self) -> StringView
+#deprecated
 pub fn Path::dirname(Self) -> Self
 #deprecated
 pub fn Path::equal(Self, Self) -> Bool
+#deprecated
 pub fn Path::extname(Self) -> StringView
+#deprecated
 pub fn Path::is_absolute(Self) -> Bool
+#deprecated
 pub fn Path::join(Self, Self) -> Self
+#deprecated
 pub fn Path::normalize(Self) -> Self
 #deprecated
 pub fn Path::not_equal(Self, Self) -> Bool
 #deprecated
 pub fn Path::output(Self, &Logger) -> Unit
+#deprecated
 pub fn Path::relative(Self, base~ : Self) -> Self
+#deprecated
 pub fn Path::resolve(Self) -> Self
 #deprecated
 pub fn Path::to_repr(Self) -> @debug.Repr
+#deprecated
 pub fn Path::to_string(Self) -> String
 pub impl Show for Path
 
