@@ -23,6 +23,7 @@ let is_windows : Bool = @ffi.is_windows()
 
 ///|
 /// A newtype wrapper provide path operation methods.
+#deprecated("Use `Path` from `moonbitlang/core/path` instead")
 #derive(Eq, Debug)
 pub(all) struct Path(String)
 
@@ -47,6 +48,7 @@ pub impl Show for Path with fn to_string(path) {
 ///   inspect(path.basename(), content="bin")
 /// }
 /// ```
+#deprecated("Use `Path::basename` from `moonbitlang/core/path` instead")
 pub fn Path::basename(path : Path) -> StringView {
   if is_windows {
     @win32.Path::basename(path.0)
@@ -64,6 +66,7 @@ pub fn Path::basename(path : Path) -> StringView {
 ///   inspect(path.dirname(), content="usr/local")
 /// }
 /// ```
+#deprecated("Use `Path::dirname` from `moonbitlang/core/path` instead")
 pub fn Path::dirname(path : Path) -> Path {
   if is_windows {
     @win32.Path::dirname(path.0).0
@@ -82,6 +85,7 @@ pub fn Path::dirname(path : Path) -> Path {
 ///   inspect(path.extname(), content=".gz")
 /// }
 /// ```
+#deprecated("Use `Path::extname` from `moonbitlang/core/path` instead")
 pub fn Path::extname(path : Path) -> StringView {
   if is_windows {
     @win32.Path::extname(path.0)
@@ -103,6 +107,7 @@ pub fn Path::extname(path : Path) -> StringView {
 ///   json_inspect(path2.is_absolute(), content=false)
 /// }
 /// ```
+#deprecated("Use `Path::is_absolute` from `moonbitlang/core/path` instead")
 pub fn Path::is_absolute(path : Path) -> Bool {
   if is_windows {
     @win32.Path::is_absolute(path.0)
@@ -117,6 +122,7 @@ pub fn Path::is_absolute(path : Path) -> Bool {
 /// Absolute right-hand paths do not override `lhs`. When both inputs are empty,
 /// the result is `"."`.
 ///
+#deprecated("Use `Path::join` from `moonbitlang/core/path` instead")
 pub fn Path::join(lhs : Path, rhs : Path) -> Path {
   if is_windows {
     @win32.Path::join(lhs.0, rhs.0).0
@@ -136,6 +142,7 @@ pub fn Path::join(lhs : Path, rhs : Path) -> Path {
 ///   2. POSIX leading `//` is normalized to `/`, following Node behavior.
 ///
 /// See `@path/posix` and `@path/win32` for separator-specific examples.
+#deprecated("Use `Path::normalize` from `moonbitlang/core/path` instead")
 pub fn Path::normalize(path : Path) -> Path {
   if is_windows {
     @win32.Path::normalize(path.0).0
@@ -157,6 +164,7 @@ pub fn Path::normalize(path : Path) -> Path {
 /// Warning: cwd is already resolve symbolic link and normalized, but path doesn't.
 ///
 /// See `@path/posix` and `@path/win32` for separator-specific examples.
+#deprecated("Use `Path::relative` from `moonbitlang/core/path` instead and handle `ResolveError`")
 pub fn Path::relative(path : Path, base~ : Path) -> Path {
   if is_windows {
     @win32.Path::relative(path.0, base=base.0).0
@@ -172,6 +180,7 @@ pub fn Path::relative(path : Path, base~ : Path) -> Path {
 ///
 /// Warning: cwd is already resolve symbolic link and normalized, but path doesn't.
 ///
+#deprecated("Use `Path::resolve` from `moonbitlang/core/path` instead and handle `ResolveError`")
 pub fn Path::resolve(path : Path) -> Path {
   if is_windows {
     @win32.Path::resolve(path.0).0
@@ -182,23 +191,26 @@ pub fn Path::resolve(path : Path) -> Path {
 
 ///|
 /// OS platform specific path delimiter for environment variables. e.g., PATH
+#deprecated("Use `delimiter` from `moonbitlang/core/path` instead")
 pub let delimiter : Char = if is_windows { ';' } else { ':' }
 
 ///|
 /// OS platform specific path component separator.
+#deprecated("Use `sep` from `moonbitlang/core/path` instead")
 pub let sep : Char = if is_windows { '\\' } else { '/' }
 
 ///|
-#deprecated
+#deprecated("Use `==` and `!=` with `Path` from `moonbitlang/core/path` instead")
 pub extend Path with Eq::{not_equal, equal}
 
 ///|
-#deprecated
+#deprecated("Use `Debug::to_repr` with `Path` from `moonbitlang/core/path` instead")
 pub extend Path with Debug::{to_repr}
 
 ///|
+#deprecated("Use `Path::to_string` from `moonbitlang/core/path` instead")
 pub extend Path with Show::{to_string}
 
 ///|
-#deprecated
+#deprecated("Use `Show::output` with `Path` from `moonbitlang/core/path` instead")
 pub extend Path with Show::{output}
