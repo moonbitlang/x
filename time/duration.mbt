@@ -321,7 +321,13 @@ pub extend Duration with Eq::{not_equal, equal}
 
 ///|
 #deprecated
-pub extend Duration with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend Duration with Compare::{
+  compare,
+  lt as op_lt,
+  le as op_le,
+  ge as op_ge,
+  gt as op_gt,
+}
 
 ///|
 #deprecated

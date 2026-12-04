@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- Decimal, Rational, UUID, and time packages build without comparison
+  deprecation warnings on current MoonBit toolchains. (#426)
+
 - JSON5 strings now discard escaped line terminators, including CRLF, as line
   continuations. (#379)
 
