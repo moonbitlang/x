@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Native `@fs` uses runtime jobs for synchronous file reads, writes, and
+  flushes. On Windows, reads from a broken pipe now report EOF. (#424)
+
 ### Fixed
 
 - Decimal, Rational, UUID, and time packages build without comparison
