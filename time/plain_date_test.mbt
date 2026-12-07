@@ -162,7 +162,7 @@ test "weekday before year 1" {
 
 ///|
 test "weekday repeats every 400 years" {
-  for year in -9999..<0 {
+  for year in -9999..<=0 {
     let mut reference_year = year % 400
     if reference_year <= 0 {
       reference_year += 400
