@@ -150,6 +150,33 @@ test "weekday" {
 }
 
 ///|
+test "weekday before year 1" {
+  // Year 0 is a leap year; its January 1 is a Saturday.
+  inspect(@time.PlainDate::of(0, 1, 1).weekday(), content="Saturday")
+  inspect(@time.PlainDate::of(-1, 1, 1).weekday(), content="Friday")
+  inspect(@time.PlainDate::of(-14, 1, 1).weekday(), content="Wednesday")
+  inspect(@time.PlainDate::of(-2000, 1, 1).weekday(), content="Saturday")
+  inspect(@time.PlainDate::of(-9999, 1, 1).weekday(), content="Monday")
+  inspect(@time.PlainDate::of(-9999, 3, 1).weekday(), content="Thursday")
+}
+
+///|
+test "weekday repeats every 400 years" {
+  for year in -9999..<=0 {
+    let mut reference_year = year % 400
+    if reference_year <= 0 {
+      reference_year += 400
+    }
+    for month in 1..<13 {
+      assert_eq(
+        @time.PlainDate::of(year, month, 1).weekday(),
+        @time.PlainDate::of(reference_year, month, 1).weekday(),
+      )
+    }
+  }
+}
+
+///|
 test "ordinal" {
   inspect(@time.PlainDate::of(1, 1, 1).ordinal(), content="1")
   inspect(@time.PlainDate::of(2000, 12, 31).ordinal(), content="366")
