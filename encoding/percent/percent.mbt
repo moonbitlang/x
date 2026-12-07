@@ -61,18 +61,15 @@ pub fn encode(
 pub fn decode(input : StringView) -> Bytes {
   let input = @utf8.encode(input)
   let output = @buffer.Buffer(capacity=input.length())
-  for i = 0; i < input.length(); {
-    let byte = input[i]
-    if byte == b'%' && input.length() - i >= 3 {
-      let hi = hex_value(input[i + 1])
-      let lo = hex_value(input[i + 2])
-      if hi >= 0 && lo >= 0 {
-        output.write_byte(((hi << 4) | lo).to_byte())
-        continue i + 3
-      }
+  let scanner = BytesScanner(input)
+  for ;; {
+    lexscan scanner {
+      reb"^%" + (reb"[[:xdigit:]]" as hi) + (reb"[[:xdigit:]]" as lo) =>
+        output.write_byte(((hex_value(hi) << 4) | hex_value(lo)).to_byte())
+      reb"^[^%]+" as text => output.write_bytesview(text)
+      reb"^%" => output.write_byte(b'%')
+      reb"^$" => break
     }
-    output.write_byte(byte)
-    continue i + 1
   }
   output.to_bytes()
 }

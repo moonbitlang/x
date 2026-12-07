@@ -382,7 +382,7 @@ test "decoding UTF8 encoded data" {
   assert_eq(buf.to_bytes(), b"\xf0\x9f\x91\x8b\xe5\x86\x8d\xe8\xa7\x81")
   let decoder = @encoding.decoder(UTF8)
   let chars = decoder.decode(buf.to_bytes())
-  debug_inspect(chars.iter().collect(), content="['👋', '再', '见']")
+  debug_inspect(chars.to_array(), content="['👋', '再', '见']")
 }
 
 ///|
@@ -467,7 +467,7 @@ test "decoding UTF8 encoded data with UTF16LE" {
   let chars = decoder.decode(buf.to_bytes())
   // NOTE: Happens to be legal UTF16LE
   debug_inspect(
-    chars.iter().collect(),
+    chars.to_array(),
     content="['럨', '\\u{e691}', 'ꖭ', '鿰', '莏', '룦', '\\u{e6b8}', '뎳', '鿰', '誏']",
   )
 }
@@ -646,7 +646,6 @@ test "decode_lossy_to/UTF16LE-UTF8" {
 ///|
 test "lossy decoding UTF16LE incorrectly encoded data to String" {
   let src = b"\x00\xD8"
-  assert_eq(src, b"\x00\xd8")
   let decoder = @encoding.decoder(UTF16LE)
   let chars = decoder.decode_lossy(src, stream=false)
   inspect(chars, content="�")
@@ -660,7 +659,6 @@ test "lossy decoding UTF16LE incorrectly encoded data to String" {
 ///|
 test "decode_lossy_to/UTF16LE" {
   let src = b"\x00\xD8"
-  assert_eq(src, b"\x00\xd8")
   let decoder = @encoding.decoder(UTF16LE)
   let acc = StringBuilder()
   decoder.decode_lossy_to(src, acc)
@@ -670,7 +668,6 @@ test "decode_lossy_to/UTF16LE" {
 ///|
 test "lossy decoding UTF16 (alias for UTF16LE) incorrectly encoded data to String" {
   let src = b"\x00\xD8"
-  assert_eq(src, b"\x00\xd8")
   let decoder = @encoding.decoder(UTF16)
   let chars = decoder.decode_lossy(src, stream=false)
   inspect(chars, content="�")
@@ -684,7 +681,6 @@ test "lossy decoding UTF16 (alias for UTF16LE) incorrectly encoded data to Strin
 ///|
 test "decode_lossy_to/UTF16" {
   let src = b"\x00\xD8"
-  assert_eq(src, b"\x00\xd8")
   let decoder = @encoding.decoder(UTF16)
   let acc = StringBuilder()
   decoder.decode_lossy_to(src, acc)
@@ -694,7 +690,6 @@ test "decode_lossy_to/UTF16" {
 ///|
 test "lossy decoding UTF16BE incorrectly encoded data to String" {
   let src = b"\xD8\x00"
-  assert_eq(src, b"\xd8\x00")
   let decoder = @encoding.decoder(UTF16BE)
   let chars = decoder.decode_lossy(src, stream=false)
   inspect(chars, content="�")
@@ -708,7 +703,6 @@ test "lossy decoding UTF16BE incorrectly encoded data to String" {
 ///|
 test "decode_lossy_to/UTF16BE" {
   let src = b"\xD8\x00"
-  assert_eq(src, b"\xd8\x00")
   let decoder = @encoding.decoder(UTF16BE)
   let acc = StringBuilder()
   decoder.decode_lossy_to(src, acc)
@@ -718,7 +712,6 @@ test "decode_lossy_to/UTF16BE" {
 ///|
 test "lossy decoding UTF16BE which is `HI+!LO`" {
   let src = b"\xD8\x00\x00\x48"
-  assert_eq(src, b"\xd8\x00\x00\x48")
   let decoder = @encoding.decoder(UTF16BE)
   let chars = decoder.decode_lossy(src, stream=false)
 
@@ -735,7 +728,6 @@ test "lossy decoding UTF16BE which is `HI+!LO`" {
 ///|
 test "decode_lossy_to/UTF16BE_2" {
   let src = b"\xD8\x00\x00\x48"
-  assert_eq(src, b"\xd8\x00\x00\x48")
   let decoder = @encoding.decoder(UTF16BE)
   let acc = StringBuilder()
   decoder.decode_lossy_to(src, acc)

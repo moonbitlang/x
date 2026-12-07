@@ -90,7 +90,7 @@ test "sha224 finalize_into" {
   let digest = ctx.finalize()
   let buffer = FixedArray::make(32, b'\x00')
   ctx.finalize_into(buffer, offset=4)
-  for i = 0; i < 28; i = i + 1 {
+  for i in 0..<28 {
     @test.assert_eq(buffer[i + 4], digest[i])
   }
   @test.assert_eq(buffer[0], b'\x00')
@@ -120,7 +120,7 @@ test "sha224 via deprecated initial state" {
   let expected = @crypto.sha224(b"abc")
   let full = ctx.finalize()
   @test.assert_eq(full.length(), 32)
-  for i = 0; i < 28; i = i + 1 {
+  for i in 0..<28 {
     @test.assert_eq(full[i], expected[i])
   }
 }

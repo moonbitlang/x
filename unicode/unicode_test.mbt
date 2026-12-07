@@ -67,8 +67,7 @@ test "CharClass::contains checks ranges" {
 
 ///|
 fn linear_contains(pairs : Array[(Char, Char)], c : Char) -> Bool {
-  for item in pairs {
-    let (min, max) = item
+  for (min, max) in pairs {
     if c >= min && c <= max {
       return true
     }

@@ -619,9 +619,8 @@ fn Decoder::decode_utf_16le_lo(self : Decoder, v : UTF16Decode) -> Decode {
       } else {
         let j = self.i_pos
         let dcd = r_utf_16_lo(hi, self.i, j + 1, j)
-        match dcd {
-          Uchar(_) => self.i_pos += 2
-          _ => ()
+        if dcd is Uchar(_) {
+          self.i_pos += 2
         }
         self.ret(Decoder::decode_utf_16le, dcd)
       }
@@ -725,9 +724,8 @@ fn Decoder::decode_utf_16be_lo(self : Decoder, decode : UTF16Decode) -> Decode {
       } else {
         let j = self.i_pos
         let dcd = r_utf_16_lo(hi, self.i, j, j + 1)
-        match dcd {
-          Uchar(_) => self.i_pos += 2
-          _ => ()
+        if dcd is Uchar(_) {
+          self.i_pos += 2
         }
         self.ret(Decoder::decode_utf_16be, dcd)
       }

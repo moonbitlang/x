@@ -416,7 +416,6 @@ fn PlainDateTime::overflowing_add(
   if h == 0L && m == 0L && s == 0L && ns == 0L {
     return self
   }
-  let mut date = self.date
   let days_to_add = h / hours_per_day +
     m / minutes_per_day +
     s / seconds_per_day +
@@ -435,7 +434,7 @@ fn PlainDateTime::overflowing_add(
   } else {
     PlainTime::from_nanosecond_of_day(total_nanos)
   }
-  date = date.add_days(total_days)
+  let date = self.date.add_days(total_days)
   { date, time, }
 }
 
@@ -445,7 +444,13 @@ pub extend PlainDateTime with Eq::{not_equal, equal}
 
 ///|
 #deprecated
-pub extend PlainDateTime with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend PlainDateTime with Compare::{
+  compare,
+  lt as op_lt,
+  le as op_le,
+  ge as op_ge,
+  gt as op_gt,
+}
 
 ///|
 #deprecated

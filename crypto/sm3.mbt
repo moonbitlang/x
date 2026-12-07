@@ -109,7 +109,7 @@ fn SM3::transform(
   let mut g = reg.unsafe_get(6)
   let mut h = reg.unsafe_get(7)
   parse_be_u32x16_into(data, 0, schedule)
-  for index = 16; index < 68; index = index + 1 {
+  for index in 16..<68 {
     schedule[index] = SM3::p_1(
         schedule[index - 16] ^
         schedule[index - 9] ^
@@ -118,7 +118,7 @@ fn SM3::transform(
       rotate_left_u(schedule[index - 13], 7) ^
       schedule[index - 6]
   }
-  for index = 0; index < 16; index = index + 1 {
+  for index in 0..<16 {
     let ss_1 = rotate_left_u(rotate_left_u(a, 12) + e + t[index], 7)
     let ss_2 = ss_1 ^ rotate_left_u(a, 12)
     let tt_1 = SM3::ff_0(a, b, c) +
@@ -135,7 +135,7 @@ fn SM3::transform(
     f = e
     e = SM3::p_0(tt_2)
   }
-  for index = 16; index < 64; index = index + 1 {
+  for index in 16..<64 {
     let ss_1 = rotate_left_u(rotate_left_u(a, 12) + e + t[index], 7)
     let ss_2 = ss_1 ^ rotate_left_u(a, 12)
     let tt_1 = SM3::ff_1(a, b, c) +
@@ -338,7 +338,7 @@ test {
   assert_eq(hash1, bytes_to_hex_string(ctx.finalize()))
   let ctx = SM3::new()
   let data = b"\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64\x61\x62\x63\x64"
-  for i = 0; i < data.length(); i = i + 1 {
+  for i in 0..<data.length() {
     ctx.update(FixedArray::make(1, data[i]))
   }
   inspect(

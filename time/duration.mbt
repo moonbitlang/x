@@ -75,22 +75,12 @@ fn Duration::parse_str(str : StringView) -> Duration raise Error {
   let mut minutes = 0L
   let mut seconds = 0L
   let mut nanoseconds = 0L
-  let buf = StringBuilder(capacity=0)
-  for i = 2; i < str.length(); i = i + 1 {
-    match str.code_unit_at(i) {
-      '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '.' | '-' =>
-        buf.write_char(str.code_unit_at(i).unsafe_to_char())
-      'H' => {
-        hours = @string.from_str(buf.to_string())
-        buf.reset()
-      }
-      'M' => {
-        minutes = @string.from_str(buf.to_string())
-        buf.reset()
-      }
-      'S' => {
-        let s = buf.to_string()
-        buf.reset()
+  let scanner = StringScanner(str, cursor=2)
+  for ;; {
+    lexscan scanner {
+      (re"^[0-9.\-]*" as n) + re"H" => hours = @string.from_str(n)
+      (re"^[0-9.\-]*" as n) + re"M" => minutes = @string.from_str(n)
+      (re"^[0-9.\-]*" as s) + re"S" => {
         if s.is_empty() {
           fail(invalid_duration_err)
         }
@@ -119,11 +109,9 @@ fn Duration::parse_str(str : StringView) -> Duration raise Error {
         }
         break
       }
+      re"^$" => break
       _ => fail(invalid_duration_err)
     }
-  }
-  if !buf.is_empty() {
-    fail(invalid_duration_err)
   }
   Duration::of(hours~, minutes~, seconds~, nanoseconds~)
 }
@@ -333,7 +321,13 @@ pub extend Duration with Eq::{not_equal, equal}
 
 ///|
 #deprecated
-pub extend Duration with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend Duration with Compare::{
+  compare,
+  lt as op_lt,
+  le as op_le,
+  ge as op_ge,
+  gt as op_gt,
+}
 
 ///|
 #deprecated

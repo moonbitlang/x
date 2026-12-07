@@ -91,13 +91,11 @@ test "of" {
 ///|
 pub impl[T : Show] Show for Stack[T] with fn output(self, logger : &Logger) -> Unit {
   logger.write_string("Stack::[")
-  let mut i = 0
-  self.elements.each(fn(t) {
+  self.elements.eachi(fn(i, t) {
     if i > 0 {
       logger.write_string(", ")
     }
     t.output(logger)
-    i = i + 1
   })
   logger.write_string("]")
 }
@@ -214,7 +212,7 @@ test "push" {
 ///   assert_eq(s1.length(), 3)
 /// ```
 pub fn[T] Stack::push_stack(self : Stack[T], stack : Stack[T]) -> Unit {
-  stack.elements.iter().each(fn(i) { self.push(i) })
+  stack.each(fn(i) { self.push(i) })
 }
 
 ///|
@@ -448,7 +446,7 @@ pub fn[T] Stack::length(self : Stack[T]) -> Int32 {
 ///   assert_eq(sum, 6)
 /// ```
 pub fn[T] Stack::each(self : Stack[T], f : (T) -> Unit) -> Unit {
-  self.elements.iter().each(f)
+  self.elements.each(f)
 }
 
 ///|
@@ -535,11 +533,7 @@ test "to_array" {
 ///   assert_true(@stack.of([2, 4, 6]).equal(@stack.of([2, 4, 6])))
 /// ```
 pub fn[T : Eq] Stack::equal(self : Stack[T], other : Stack[T]) -> Bool {
-  if self.len == other.len {
-    self.elements == other.elements
-  } else {
-    false
-  }
+  self.len == other.len && self.elements == other.elements
 }
 
 ///|

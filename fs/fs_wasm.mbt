@@ -36,7 +36,7 @@ fn finish_create_string(handle : XStringCreateHandle) -> XExternString = "__moon
 ///|
 fn string_to_extern(s : String) -> XExternString {
   let handle = begin_create_string()
-  for i = 0; i < s.length(); i = i + 1 {
+  for i in 0..<s.length() {
     string_append_char(handle, UInt16::unsafe_to_char(s.code_unit_at(i)))
   }
   finish_create_string(handle)
@@ -114,7 +114,7 @@ fn finish_create_byte_array(
 #cfg(target="wasm-gc")
 fn byte_array_to_extern(s : Bytes) -> XExternByteArray {
   let handle = begin_create_byte_array()
-  for i = 0; i < s.length(); i = i + 1 {
+  for i in 0..<s.length() {
     byte_array_append_byte(handle, s[i].to_int())
   }
   finish_create_byte_array(handle)

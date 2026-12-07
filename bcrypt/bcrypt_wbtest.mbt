@@ -14,24 +14,7 @@
 
 ///|
 test "bcrypt base64 round trip" {
-  let salt = Bytes::from_array([
-    (0x71).to_byte(),
-    (0xd7).to_byte(),
-    (0x9f).to_byte(),
-    (0x82).to_byte(),
-    (0x18).to_byte(),
-    (0xa3).to_byte(),
-    (0x92).to_byte(),
-    (0x59).to_byte(),
-    (0xa7).to_byte(),
-    (0xa2).to_byte(),
-    (0x9a).to_byte(),
-    (0xab).to_byte(),
-    (0xb2).to_byte(),
-    (0xdb).to_byte(),
-    (0xaf).to_byte(),
-    (0xc3).to_byte(),
-  ])
+  let salt = b"\x71\xD7\x9F\x82\x18\xA3\x92\x59\xA7\xA2\x9A\xAB\xB2\xDB\xAF\xC3"
   let encoded = bcrypt_base64_encode(salt.exact_view(), 16)
   assert_eq(encoded, "abcdefghijklmnopqrstuu")
   assert_eq(bcrypt_base64_decode(encoded, 16), salt)
@@ -46,4 +29,13 @@ test "stream_to_word wraps input" {
   let (word, offset) = stream_to_word(b"abc".exact_view(), 0)
   assert_eq(word, 0x61626361U)
   assert_eq(offset, 1)
+}
+
+///|
+test "error display" {
+  inspect(InvalidCost(3), content="InvalidCost(3)")
+  inspect(InvalidSaltLength(5), content="InvalidSaltLength(5)")
+  inspect(InvalidHashFormat, content="InvalidHashFormat")
+  inspect(UnsupportedVersion("2a"), content="UnsupportedVersion(2a)")
+  inspect(InvalidBase64, content="InvalidBase64")
 }

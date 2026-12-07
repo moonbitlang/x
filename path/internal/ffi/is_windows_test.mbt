@@ -13,18 +13,9 @@
 // limitations under the License.
 
 ///|
-fn __ci_is_windows() -> Bool {
-  let env = @env.get_env_vars()
-  match env.get("OS_PLATFORM") {
-    Some("windows-latest") => true
-    None => false
-    Some(_) => false
-  }
-}
-
-///|
 test "is_windows platform detection" {
-  let expected = __ci_is_windows()
+  let env = @env.get_env_vars()
+  let expected = env.get("OS_PLATFORM") is Some("windows-latest")
   let actual = @ffi.is_windows()
   assert_eq(actual, expected)
 }

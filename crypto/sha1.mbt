@@ -24,7 +24,7 @@ pub fn[Data : ByteSource] sha1(input : Data) -> FixedArray[Byte] {
   let bytes = FixedArray::make(new_length, b'\x00')
   input.blit_to(bytes, len=old_length, src_offset=0, dst_offset=0)
   bytes[old_length] = (0x80).to_byte()
-  for i = new_length - 8; i < new_length; i = i + 1 {
+  for i in (new_length - 8)..<new_length {
     bytes[i] = (bits >> (56 - (i - (new_length - 8)) * 8)).to_byte()
   }
   // Hash
@@ -34,9 +34,9 @@ pub fn[Data : ByteSource] sha1(input : Data) -> FixedArray[Byte] {
   let bytes_per_chunk = 512 / 8
   let chunk_count = new_length / bytes_per_chunk // `new_length` is a multiple of 512
   let words = FixedArray::make(80, 0U)
-  for chunk = 0; chunk < chunk_count; chunk = chunk + 1 {
+  for chunk in 0..<chunk_count {
     parse_be_u32x16_into(bytes, chunk * bytes_per_chunk, words)
-    for i = 16; i < 80; i = i + 1 {
+    for i in 16..<80 {
       words[i] = rotate_left_u(
         words[i - 3] ^ words[i - 8] ^ words[i - 14] ^ words[i - 16],
         1,

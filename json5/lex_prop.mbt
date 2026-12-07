@@ -21,10 +21,6 @@ fn lex_property_name(ctx : ParseContext) -> Token raise ParseError {
       let s = lex_string(ctx, c)
       String(s)
     }
-    Some('$' | '_') => {
-      let s = lex_ident(ctx, ctx.offset - 1)
-      String(s)
-    }
     Some('\\') => {
       lex_assert_char(ctx, 'u')
       let c = lex_hex_digits(ctx, 4)
@@ -42,7 +38,7 @@ fn lex_property_name(ctx : ParseContext) -> Token raise ParseError {
       }
     }
     Some(c) => {
-      if c is ('a'..<='z' | 'A'..<='Z') ||
+      if c is ('$' | '_' | 'a'..<='z' | 'A'..<='Z') ||
         (c > '\u{7f}' && @unicode.non_ascii_id_start.contains(c)) {
         let s = lex_ident(ctx, ctx.offset - 1)
         return String(s)

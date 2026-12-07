@@ -81,9 +81,7 @@ fn Decode::_use_decode_debug(self : Decode) -> Repr {
 
 ///|
 fn slice(bytes : FixedArray[Byte], offset : Int32, length : Int32) -> Bytes {
-  let new_bytes = FixedArray::make(length, b'0')
-  bytes.blit_to(new_bytes, len=length, src_offset=offset)
-  Bytes::from_array(new_bytes)
+  Bytes::from_array(bytes[offset:offset + length])
 }
 
 ///|
@@ -103,18 +101,16 @@ fn malformed_pair(
   offset : Int32,
   length : Int32,
 ) -> Decode {
-  let bs1 = FixedArray::make(length, Byte::default())
-  bytes.blit_to(bs1, len=length, src_offset=offset)
   let bs0 = FixedArray::make(2, Byte::default())
   let (j0, j1) = if be { (0, 1) } else { (1, 0) }
   bs0[j0] = (hi >> 8).to_byte()
   bs0[j1] = hi.land(0xFF).to_byte()
-  let bs = Buffer(capacity=bs0.length() + bs1.length())
+  let bs = Buffer(capacity=bs0.length() + length)
   // specify a known length to skip call method `bs0.length()`
   bs.write_bytesview(Bytes::from_array(bs0[0:2]))
   // ditto
-  bs.write_bytesview(Bytes::from_array(bs1[0:length]))
-  Malformed(slice(bs.to_bytes().to_fixedarray(), 0, bs.length()))
+  bs.write_bytesview(Bytes::from_array(bytes[offset:offset + length]))
+  Malformed(bs.to_bytes())
 }
 
 ///|

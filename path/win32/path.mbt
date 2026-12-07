@@ -14,6 +14,7 @@
 
 ///|
 /// A newtype wrapper provide path operation methods.
+#deprecated("Use `Path` from `moonbitlang/core/path` for host-platform paths")
 #derive(Eq, Debug)
 pub(all) struct Path(String)
 
@@ -94,6 +95,7 @@ pub impl Show for Path with fn to_string(path) {
 ///   inspect(path.basename(), content="local")
 /// }
 /// ```
+#deprecated("Use `Path::basename` from `moonbitlang/core/path` instead")
 pub fn Path::basename(path : Path) -> StringView {
   // strip win drive
   let mut path = path.0[:]
@@ -121,6 +123,7 @@ pub fn Path::basename(path : Path) -> StringView {
 ///   inspect(path.dirname(), content="usr")
 /// }
 /// ```
+#deprecated("Use `Path::dirname` from `moonbitlang/core/path` instead")
 pub fn Path::dirname(path : Path) -> Path {
   let raw = path.0
   guard !raw.is_empty() else { "." }
@@ -159,6 +162,7 @@ pub fn Path::dirname(path : Path) -> Path {
 ///   inspect(path.extname(), content=".gz")
 /// }
 /// ```
+#deprecated("Use `Path::extname` from `moonbitlang/core/path` instead")
 pub fn Path::extname(path : Path) -> StringView {
   let basename = Path::basename(path)
   if basename == "." || basename == ".." {
@@ -183,6 +187,7 @@ pub fn Path::extname(path : Path) -> StringView {
 ///   json_inspect(path2.is_absolute(), content=false)
 /// }
 /// ```
+#deprecated("Use `Path::is_absolute` from `moonbitlang/core/path` instead")
 pub fn Path::is_absolute(path : Path) -> Bool {
   match WinPath::parse(path.0).prefix {
     Root | VerbatimRoot | DeviceRoot | UNC(_) | VolumeLetterRoot(_) => true
@@ -209,6 +214,7 @@ pub fn Path::is_absolute(path : Path) -> Bool {
 ///   inspect(path.root(), content="\\\\server\\share\\")
 /// }
 /// ```
+#deprecated("Use `moonbitlang/core/path` for host-platform paths and handle Windows root extraction separately")
 pub fn Path::root(path : Path) -> StringView {
   path.0[:WinPath::parse(path.0).root_end]
 }
@@ -225,6 +231,7 @@ pub fn Path::root(path : Path) -> StringView {
 ///   inspect(path1.join(path2), content="C::\\Program Files\\App")
 /// }
 /// ```
+#deprecated("Use `Path::join` from `moonbitlang/core/path` instead")
 pub fn Path::join(lhs : Path, rhs : Path) -> Path {
   let lhs = lhs.0
   let rhs = rhs.0
@@ -252,6 +259,7 @@ pub fn Path::join(lhs : Path, rhs : Path) -> Path {
 ///   inspect(rooted_path.normalize(), content="\\usr\\bin\\")
 /// }
 /// ```
+#deprecated("Use `Path::normalize` from `moonbitlang/core/path` instead")
 pub fn Path::normalize(path : Path) -> Path {
   let raw = path.0
   let parsed = WinPath::parse(raw)
@@ -326,6 +334,7 @@ fn trim_resolved_trailing_separators(path : Path) -> Path {
 ///   inspect(path.relative(base~), content="..\\share\\doc")
 /// }
 /// ```
+#deprecated("Use `Path::relative` from `moonbitlang/core/path` instead and handle `ResolveError`")
 pub fn Path::relative(path : Path, base~ : Path) -> Path {
   let resolved_from = Path::resolve(base)
   let resolved_to = Path::resolve(path)
@@ -414,6 +423,7 @@ fn relative_resolved_paths(from_orig : String, to_orig : String) -> Path {
 ///    then normalize it and remove trailing separators except regular roots.
 ///
 /// Warning: cwd is already resolve symbolic link and normalized, but path doesn't.
+#deprecated("Use `Path::resolve` from `moonbitlang/core/path` instead and handle `ResolveError`")
 pub fn Path::resolve(path : Path) -> Path {
   resolve_with_cwd(path, @env.current_dir().unwrap())
 }
@@ -459,20 +469,26 @@ fn resolve_with_cwd(path : Path, cwd : String) -> Path {
 
 ///|
 /// OS platform specific path delimiter for environment variables. e.g., PATH
+#deprecated("Use `delimiter` from `moonbitlang/core/path` for the host platform")
 pub let delimiter : Char = ';'
 
 ///|
 /// OS platform specific path component separator.
+#deprecated("Use `sep` from `moonbitlang/core/path` for the host platform")
 pub let sep : Char = '\\'
 
 ///|
-#deprecated
+#deprecated("Use `==` and `!=` with `Path` from `moonbitlang/core/path` instead")
 pub extend Path with Eq::{not_equal, equal}
 
 ///|
-#deprecated
+#deprecated("Use `Debug::to_repr` with `Path` from `moonbitlang/core/path` instead")
 pub extend Path with Debug::{to_repr}
 
 ///|
-#deprecated
-pub extend Path with Show::{to_string, output}
+#deprecated("Use `Path::to_string` from `moonbitlang/core/path` instead")
+pub extend Path with Show::{to_string}
+
+///|
+#deprecated("Use `Show::output` with `Path` from `moonbitlang/core/path` instead")
+pub extend Path with Show::{output}

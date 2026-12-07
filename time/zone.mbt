@@ -102,9 +102,7 @@ pub fn fixed_zone(
 pub fn Zone::is_fixed(self : Zone) -> Bool {
   guard self.rules is Stored(data) else { return false }
   data.offsets.length() == 1 &&
-  [data.past, data.future]
-  .iter()
-  .all(tail => {
+  [data.past, data.future].all(tail => {
     match tail {
       None => true
       Some((_, Fixed(offset))) => data.offsets[0] == offset
@@ -120,9 +118,7 @@ pub fn Zone::is_fixed(self : Zone) -> Bool {
 pub fn Zone::is_fixed(self : Zone) -> Bool {
   let Stored(data) = self.rules
   data.offsets.length() == 1 &&
-  [data.past, data.future]
-  .iter()
-  .all(tail => {
+  [data.past, data.future].all(tail => {
     match tail {
       None => true
       Some((_, Fixed(offset))) => data.offsets[0] == offset

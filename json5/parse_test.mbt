@@ -35,12 +35,6 @@ test "parses double string property names" {
 }
 
 ///|
-test "parses single string property names" {
-  let json = test_parse("{a:1}")
-  @debug.assert_eq(json, Json::object(Map([("a", Json::number(1.0))])))
-}
-
-///|
 test "parses unquoted property names" {
   let json = test_parse("{a:1}")
   @debug.assert_eq(json, Json::object(Map([("a", Json::number(1.0))])))

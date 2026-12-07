@@ -214,13 +214,14 @@ let lowercase_map : @hashmap.HashMap[Char, Char] = {
     capacity=LOWERCASE_ENTRY_COUNT * 2,
   )
   shift_one.each(e => map[e] = e.shift_char(0x1))
-  explicit_maps.each(e => map[e.0] = e.1)
-  shift_ranges.each(item => {
-    let (start, end, delta) = item
-    for code in start.to_int().until(end.to_int(), inclusive=true) {
+  for (k, v) in explicit_maps {
+    map[k] = v
+  }
+  for (start, end, delta) in shift_ranges {
+    for code in start.to_int()..<=end.to_int() {
       let ch = code.to_char().unwrap()
       map[ch] = ch.shift_char(delta)
     }
-  })
+  }
   map
 }

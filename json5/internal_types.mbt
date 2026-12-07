@@ -25,6 +25,23 @@ fn ParseContext::make(input : String) -> ParseContext {
 }
 
 ///|
+/// `ParseContext` is the target of `lexscan`: it scans `input` from `offset`
+/// and writes the end of the match back to `offset`.
+impl Scannable for ParseContext with fn scan_input(self) {
+  self.input[:self.end_offset]
+}
+
+///|
+impl Scannable for ParseContext with fn scan_cursor(self) {
+  self.offset
+}
+
+///|
+impl Scannable for ParseContext with fn set_scan_cursor(self, cursor) {
+  self.offset = cursor
+}
+
+///|
 priv enum Token {
   Null
   True

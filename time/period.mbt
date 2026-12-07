@@ -44,32 +44,21 @@ pub fn Period::from_string(str : String) -> Period raise Error {
   if str.length() < 2 || str.code_unit_at(0) != 'P' {
     fail(invalid_period_err)
   }
-  let buf = StringBuilder(capacity=0)
   let mut years = 0
   let mut months = 0
   let mut days = 0
-  for i = 1; i < str.length(); i = i + 1 {
-    match str.code_unit_at(i) {
-      '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '-' =>
-        buf.write_char(str.code_unit_at(i).unsafe_to_char())
-      'Y' => {
-        years = @string.from_str(buf.to_string())
-        buf.reset()
-      }
-      'M' => {
-        months = @string.from_str(buf.to_string())
-        buf.reset()
-      }
-      'D' => {
-        days = @string.from_str(buf.to_string())
-        buf.reset()
+  let scanner = StringScanner(str, cursor=1)
+  for ;; {
+    lexscan scanner {
+      (re"^[0-9\-]*" as n) + re"Y" => years = @string.from_str(n)
+      (re"^[0-9\-]*" as n) + re"M" => months = @string.from_str(n)
+      (re"^[0-9\-]*" as n) + re"D" => {
+        days = @string.from_str(n)
         break
       }
+      re"^$" => break
       _ => fail(invalid_period_err)
     }
-  }
-  if !buf.is_empty() {
-    fail(invalid_period_err)
   }
   Period::of(years~, months~, days~)
 }
@@ -257,7 +246,13 @@ pub extend Period with Eq::{not_equal, equal}
 
 ///|
 #deprecated
-pub extend Period with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend Period with Compare::{
+  compare,
+  lt as op_lt,
+  le as op_le,
+  ge as op_ge,
+  gt as op_gt,
+}
 
 ///|
 #deprecated

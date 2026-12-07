@@ -268,4 +268,20 @@ test "throws on unclosed arrays before values" {
 test "throws on unclosed arrays after values" {
   debug_inspect(parse_error("[1"), content="Unexpected end of file")
 }
+
+///|
+test "throws on a closing bracket in value position" {
+  debug_inspect(
+    parse_error("]"),
+    content="Invalid character ] at line 1, column 0",
+  )
+  debug_inspect(
+    parse_error("{a:]}"),
+    content="Invalid character ] at line 1, column 3",
+  )
+  debug_inspect(
+    parse_error("{\n  a: ]}"),
+    content="Invalid character ] at line 2, column 5",
+  )
+}
 //endregion

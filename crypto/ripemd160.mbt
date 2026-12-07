@@ -363,7 +363,7 @@ test {
   ctx.update(b"\x63".to_fixedarray())
   assert_eq(hash1, bytes_to_hex_string(ctx.finalize()))
   let ctx = RIPEMD160::new()
-  for i = 0; i < 3; i = i + 1 {
+  for _ in 0..<3 {
     ctx.update_from_iter(b"\x61\x62\x63".iter())
   }
   inspect(

@@ -34,9 +34,10 @@ fn int64_product_fits(x : Int64, y : Int64) -> Bool {
   let x_abs = x.unsigned_abs()
   let y_abs = y.unsigned_abs()
   guard x_abs != 0UL && y_abs != 0UL && y != 1L else { true }
-  let limit = {
-    guard (x < 0L) == (y < 0L) else { 0x8000_0000_0000_0000UL }
+  let limit = if (x < 0L) == (y < 0L) {
     0x7FFF_FFFF_FFFF_FFFFUL
+  } else {
+    0x8000_0000_0000_0000UL
   }
   guard x_abs.clz() + y_abs.clz() < 65 else { true }
   x_abs <= limit / y_abs
@@ -78,19 +79,11 @@ fn compare_positive_fractions(
     let remainder2 = numerator2 % denominator2
     let quotient_order = quotient1.compare(quotient2)
     guard quotient_order == 0 else {
-      let order = {
-        guard reverse else { quotient_order }
-        -quotient_order
-      }
-      break order
+      break if reverse { -quotient_order } else { quotient_order }
     }
     let remainder_order = remainder1.compare(remainder2)
     guard remainder1 != 0UL && remainder2 != 0UL else {
-      let order = {
-        guard reverse else { remainder_order }
-        -remainder_order
-      }
-      break order
+      break if reverse { -remainder_order } else { remainder_order }
     }
     continue denominator1, remainder1, denominator2, remainder2, !reverse
   }
@@ -207,4 +200,10 @@ pub impl[T : Integral] Compare for Rational[T] with fn compare(
 
 ///|
 #deprecated
-pub extend Rational with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend Rational with Compare::{
+  compare,
+  lt as op_lt,
+  le as op_le,
+  ge as op_ge,
+  gt as op_gt,
+}

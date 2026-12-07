@@ -139,12 +139,12 @@ fn parse_decimal_string(s : String) -> Decimal? {
   if s.is_empty() {
     return None
   }
-  let (sign, s) = if s.has_prefix("-") {
-    (-1, s.clamped_view(start=1))
-  } else if s.has_prefix("+") {
-    (1, s.clamped_view(start=1))
+  let (sign, s) = if s.strip_prefix("-") is Some(rest) {
+    (-1, rest)
+  } else if s.strip_prefix("+") is Some(rest) {
+    (1, rest)
   } else {
-    (1, s[:])
+    (1, s)
   }
   if s.is_empty() {
     return None
@@ -153,7 +153,7 @@ fn parse_decimal_string(s : String) -> Decimal? {
   // Find decimal point
   let dot_index = s.find(".")
   let (integer_part, fractional_part) = match dot_index {
-    Some(i) => (s.clamped_view(end=i), s.clamped_view(start=i + 1))
+    Some(i) => (s[:i], s[i + 1:])
     None => (s, ""[:])
   }
 
@@ -311,11 +311,9 @@ pub fn Decimal::to_string(self : Decimal) -> String {
     "0"
   } else {
     let coeff_str = self.coefficient.to_string()
-    let is_negative = coeff_str.has_prefix("-")
-    let abs_coeff = if is_negative {
-      coeff_str.clamped_view(start=1)
-    } else {
-      coeff_str[:]
+    let (is_negative, abs_coeff) = match coeff_str.strip_prefix("-") {
+      Some(rest) => (true, rest)
+      None => (false, coeff_str[:])
     }
     if self.scale == 0 {
       coeff_str
@@ -323,13 +321,10 @@ pub fn Decimal::to_string(self : Decimal) -> String {
       // Need leading zeros
       let leading_zeros = "0".repeat(self.scale - abs_coeff.length() + 1)
       let with_zeros = leading_zeros + abs_coeff.to_owned()
-      let integer_part = with_zeros.clamped_view(
-        end=with_zeros.length() - self.scale,
-      )
-      let fractional_part = with_zeros.clamped_view(
-        start=with_zeros.length() - self.scale,
-      )
-      let result = integer_part.to_owned() + "." + fractional_part.to_owned()
+      let point = with_zeros.length() - self.scale
+      let integer_part = with_zeros[:point]
+      let fractional_part = with_zeros[point:]
+      let result = "\{integer_part}.\{fractional_part}"
       if is_negative {
         "-" + result
       } else {
@@ -337,13 +332,10 @@ pub fn Decimal::to_string(self : Decimal) -> String {
       }
     } else {
       // Insert decimal point
-      let integer_part = abs_coeff.clamped_view(
-        end=abs_coeff.length() - self.scale,
-      )
-      let fractional_part = abs_coeff.clamped_view(
-        start=abs_coeff.length() - self.scale,
-      )
-      let result = integer_part.to_owned() + "." + fractional_part.to_owned()
+      let point = abs_coeff.length() - self.scale
+      let integer_part = abs_coeff[:point]
+      let fractional_part = abs_coeff[point:]
+      let result = "\{integer_part}.\{fractional_part}"
       if is_negative {
         "-" + result
       } else {
@@ -804,7 +796,13 @@ pub extend Decimal with Eq::{not_equal, equal}
 
 ///|
 #deprecated
-pub extend Decimal with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend Decimal with Compare::{
+  compare,
+  lt as op_lt,
+  le as op_le,
+  ge as op_ge,
+  gt as op_gt,
+}
 
 ///|
 #deprecated
