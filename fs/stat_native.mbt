@@ -64,7 +64,7 @@ extern "C" fn make_path_stat_job(
   buf_len : Int32,
   parent : StatParent,
   follow_symlink : Bool,
-) -> FileJob = "moonbit_rt_make_statx_job"
+) -> FileJob = "moonbitlang_x_fs_make_statx_job"
 
 ///|
 extern "C" fn FileJob::run(self : FileJob) -> Unit = "moonbit_rt_run_job"

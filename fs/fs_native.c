@@ -38,6 +38,28 @@ typedef moonbit_string_t moonbitlang_x_os_string_t;
 typedef moonbit_bytes_t moonbitlang_x_os_string_t;
 #endif
 
+struct statx_job;
+
+#ifdef _WIN32
+typedef LPWSTR statx_path_t;
+typedef HANDLE statx_parent_t;
+typedef void *statx_ffi_parent_t;
+#else
+typedef char *statx_path_t;
+typedef int statx_parent_t;
+typedef int32_t statx_ffi_parent_t;
+#endif
+
+MOONBIT_EXPORT struct statx_job *moonbit_rt_make_statx_job(
+    statx_path_t, uint32_t, void *, int32_t, statx_parent_t, int32_t);
+
+MOONBIT_FFI_EXPORT void *moonbitlang_x_fs_make_statx_job(
+    moonbitlang_x_os_string_t path, uint32_t request, int64_t *fields,
+    int32_t len, statx_ffi_parent_t parent, int32_t follow_symlink) {
+  return moonbit_rt_make_statx_job((statx_path_t)path, request, fields, len,
+                                  parent, follow_symlink);
+}
+
 MOONBIT_FFI_EXPORT int moonbitlang_x_fs_is_null(void *ptr) {
   return ptr == NULL;
 }
