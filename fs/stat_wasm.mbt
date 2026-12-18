@@ -14,6 +14,58 @@
 
 ///|
 #unsafe_skip_stub_check
+#borrow(path)
+fn make_access_job(path : String, path_len : Int32, access : Int32) -> FileJob = "moonbitlang/async" "thread_pool/make_access_job"
+
+///|
+// The legacy host bindings replace unpaired UTF-16 surrogates. The job ABI
+// requires valid UTF-16 on Unix and passes code units through on Windows.
+fn wasm_query_path(path : String) -> String {
+  if path.any(c => c.to_int().is_surrogate()) {
+    String::from_iter(
+      path.iter().map(c => c.to_int().to_char().unwrap_or('\uFFFD')),
+    )
+  } else {
+    path
+  }
+}
+
+///|
+fn path_exists_internal(path : String) -> Bool {
+  guard !path.contains("\u0000") else { return false }
+  let path = wasm_query_path(path)
+  for ;; {
+    let job = make_access_job(path, path.length(), 0) // F_OK
+    defer job.free()
+    job.run()
+    let error = job.err()
+    if file_host_is_unix && error == UNIX_EINTR {
+      continue
+    }
+    break error == 0
+  }
+}
+
+///|
+// On Windows, kind can report SymLink for reparse points that the host's
+// metadata predicates classify as files or directories.
+fn is_file_internal(path : String) -> Bool raise IOError {
+  if is_windows() {
+    return wasm_path_predicate(path, is_file_ffi)
+  }
+  kind(wasm_query_path(path)) is Regular
+}
+
+///|
+fn is_dir_internal(path : String) -> Bool raise IOError {
+  if is_windows() {
+    return wasm_path_predicate(path, is_dir_ffi)
+  }
+  kind(wasm_query_path(path)) is Directory
+}
+
+///|
+#unsafe_skip_stub_check
 fn invalid_parent_fd() -> FileHandle = "moonbitlang/async" "fd_util/invalid_fd"
 
 ///|

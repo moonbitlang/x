@@ -88,6 +88,51 @@ test "read_dir" {
 }
 
 ///|
+test "path queries distinguish regular files from failed lookups" {
+  let path = file_test_path() + "_月🌙"
+  @fs.write_bytes_to_file(path, b"")
+  defer @fs.remove_file(path)
+  assert_true(@fs.path_exists(path))
+  assert_true(@fs.is_file(path))
+  assert_false(@fs.is_dir(path))
+  for missing in [path + ".missing", path + "/child", ""] {
+    assert_false(@fs.path_exists(missing))
+    @test.assert_raise(() => @fs.is_file(missing))
+    @test.assert_raise(() => @fs.is_dir(missing))
+  }
+}
+
+///|
+#cfg(target="native")
+test "native path queries stop at the first NUL" {
+  let path = ".\u0000suffix"
+  assert_true(@fs.path_exists(path))
+  assert_true(@fs.is_dir(path))
+  assert_false(@fs.is_file(path))
+}
+
+///|
+#cfg(not(target="native"))
+test "path queries reject embedded NULs" {
+  let path = ".\u0000suffix"
+  assert_false(@fs.path_exists(path))
+  @test.assert_raise(() => @fs.is_file(path))
+  @test.assert_raise(() => @fs.is_dir(path))
+}
+
+///|
+#cfg(target="wasm")
+test "Wasm path queries replace an unpaired surrogate" {
+  let path = file_test_path()
+  @fs.write_bytes_to_file(path + "\uFFFD", b"")
+  defer @fs.remove_file(path + "\uFFFD")
+  let malformed = path + "🌙".unsafe_substring(start=0, end=1)
+  assert_true(@fs.path_exists(malformed))
+  assert_true(@fs.is_file(malformed))
+  assert_false(@fs.is_dir(malformed))
+}
+
+///|
 test "create_dir_and_remove_dir" {
   let dir = "tmp_fs_create_dir"
   if @fs.path_exists(dir) {

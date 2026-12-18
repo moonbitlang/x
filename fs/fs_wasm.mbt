@@ -220,9 +220,11 @@ fn write_bytes_to_file_internal(
 }
 
 ///|
+#cfg(target="wasm-gc")
 fn path_exists_ffi(path : XExternString) -> Bool = "__moonbit_fs_unstable" "path_exists"
 
 ///|
+#cfg(target="wasm-gc")
 fn path_exists_internal(path : String) -> Bool {
   path_exists_ffi(string_to_extern(path))
 }
@@ -250,20 +252,29 @@ fn read_dir_internal(path : String) -> ArrayView[String] raise IOError {
 fn is_file_ffi(path : XExternString) -> Int32 = "__moonbit_fs_unstable" "is_file_new"
 
 ///|
-fn is_file_internal(path : String) -> Bool raise IOError {
-  let res = is_file_ffi(string_to_extern(path))
+fn is_dir_ffi(path : XExternString) -> Int32 = "__moonbit_fs_unstable" "is_dir_new"
+
+///|
+#locals(query)
+fn wasm_path_predicate(
+  path : String,
+  query : (XExternString) -> Int32,
+) -> Bool raise IOError {
+  let res = query(string_to_extern(path))
   guard res != -1 else { raise IOError(get_error_message()) }
   res == 1
 }
 
 ///|
-fn is_dir_ffi(path : XExternString) -> Int32 = "__moonbit_fs_unstable" "is_dir_new"
+#cfg(target="wasm-gc")
+fn is_file_internal(path : String) -> Bool raise IOError {
+  wasm_path_predicate(path, is_file_ffi)
+}
 
 ///|
+#cfg(target="wasm-gc")
 fn is_dir_internal(path : String) -> Bool raise IOError {
-  let res = is_dir_ffi(string_to_extern(path))
-  guard res != -1 else { raise IOError(get_error_message()) }
-  res == 1
+  wasm_path_predicate(path, is_dir_ffi)
 }
 
 ///|

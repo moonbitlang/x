@@ -4,6 +4,9 @@
 
 ### Changed
 
+- `@fs.is_file` and `@fs.is_dir` now include the path in more lookup errors.
+  `@fs.path_exists` still returns `false` when a lookup fails.
+
 - `@fs.read_file_to_string` and `@fs.write_string_to_file` share UTF-8 handling
   across all backends. Unsupported encodings raise `IOError` before opening the file.
 

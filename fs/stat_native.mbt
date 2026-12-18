@@ -88,6 +88,31 @@ fn is_windows() -> Bool {
 }
 
 ///|
+fn FileJob::run_and_free(self : FileJob) -> Int32 {
+  defer self.free()
+  for ;; {
+    self.run()
+    let error = self.err()
+    if !is_windows() && error == UNIX_EINTR {
+      continue
+    }
+    break error
+  }
+}
+
+///|
+#cfg(not(platform="windows"))
+#owned(path)
+extern "C" fn make_access_job(path : OsString, access : Int32) -> FileJob = "moonbit_rt_make_access_job"
+
+///|
+#cfg(not(platform="windows"))
+fn path_exists_internal(path : String) -> Bool {
+  let job = make_access_job(OsString::from_string(path), 0) // F_OK
+  job.run_and_free() == 0
+}
+
+///|
 fn stat_by_path(
   path : StringView,
   request : UInt32,
@@ -102,14 +127,7 @@ fn stat_by_path(
     invalid_parent_fd(),
     follow_symlink,
   )
-  defer job.free()
-  for ;; {
-    job.run()
-    let error = job.err()
-    if !is_windows() && error == UNIX_EINTR {
-      continue
-    }
-    guard error == 0 else { raise native_file_error(error, "stat \{path}") }
-    break (fields[0] >> 32).to_uint()
-  }
+  let error = job.run_and_free()
+  guard error == 0 else { raise native_file_error(error, "stat \{path}") }
+  (fields[0] >> 32).to_uint()
 }
