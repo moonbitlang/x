@@ -85,13 +85,8 @@ pub fn write_string_to_file(
 }
 
 ///|
-/// Checks if a path exists.
-///
-/// # Parameters
-/// - `path`: A `String` representing the file path.
-///
-/// # Returns
-/// A boolean indicating whether the path exists.
+/// Returns `true` if the path exists. A failed lookup, including a permission
+/// error, returns `false`. On Windows, Native checks the link itself.
 pub fn path_exists(path : String) -> Bool {
   path_exists_internal(path)
 }
@@ -124,29 +119,17 @@ pub fn create_dir(path : String) -> Unit raise IOError {
 }
 
 ///|
-/// Checks if the given path is a directory.
-///
-/// # Parameters
-///
-/// - `path` : The string representing the path to be checked.
-///
-/// # Returns
-///
-/// - `Bool` : `true` if the path is a directory, `false` otherwise.
+/// Returns whether the path points to a directory. Raises `IOError` if the
+/// lookup fails. On Windows, Native checks the directory attribute of the
+/// entry itself, including reparse points.
 pub fn is_dir(path : String) -> Bool raise IOError {
   is_dir_internal(path)
 }
 
 ///|
-/// Check if the given path points to a file.
-///
-/// # Parameters
-///
-/// - `path` : The string representing the path to be checked.
-///
-/// # Returns
-///
-/// - `Bool` : `true` if the path points to a file, `false` otherwise.
+/// Returns whether the path points to a regular file. Raises `IOError` if the
+/// lookup fails. On Windows, Native treats any entry without the directory
+/// attribute as a file, including reparse points.
 pub fn is_file(path : String) -> Bool raise IOError {
   is_file_internal(path)
 }

@@ -54,22 +54,6 @@ extern "js" fn FsStringArrayResult::error_message(self : Self) -> String =
 
 ///|
 #external
-priv type FsBoolResult
-
-///|
-extern "js" fn FsBoolResult::is_ok(self : Self) -> Bool =
-  #| (res) => res.ok
-
-///|
-extern "js" fn FsBoolResult::content(self : Self) -> Bool =
-  #| (res) => res.content
-
-///|
-extern "js" fn FsBoolResult::error_message(self : Self) -> String =
-  #| (res) => res.content
-
-///|
-#external
 priv type FsUnitResult
 
 ///|
@@ -200,53 +184,13 @@ fn create_dir_internal(path : String) -> Unit raise IOError {
 }
 
 ///|
-#module("node:fs")
-extern "js" fn stat_sync(path : String) -> FsStats = "statSync"
-
-///|
-extern "js" fn is_dir_ffi(
-  stat : (String) -> FsStats,
-  path : String,
-) -> FsBoolResult =
-  #| function(stat, path) {
-  #|  try {
-  #|    const stats = stat(path);
-  #|    return { ok: true, content: stats.isDirectory() };
-  #|  } catch (error) {
-  #|    return { ok: false, content: error.message };
-  #|  }
-  #| }
-
-///|
 fn is_dir_internal(path : String) -> Bool raise IOError {
-  let res = is_dir_ffi(stat_sync, path)
-  if !res.is_ok() {
-    raise IOError(res.error_message())
-  }
-  res.content()
+  kind(path) is Directory
 }
 
 ///|
-extern "js" fn is_file_ffi(
-  stat : (String) -> FsStats,
-  path : String,
-) -> FsBoolResult =
-  #| function(stat, path) {
-  #|  try {
-  #|    const stats = stat(path);
-  #|    return { ok: true, content: stats.isFile() };
-  #|  } catch (error) {
-  #|    return { ok: false, content: error.message };
-  #|  }
-  #| }
-
-///|
 fn is_file_internal(path : String) -> Bool raise IOError {
-  let res = is_file_ffi(stat_sync, path)
-  if !res.is_ok() {
-    raise IOError(res.error_message())
-  }
-  res.content()
+  kind(path) is Regular
 }
 
 ///|

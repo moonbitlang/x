@@ -94,12 +94,18 @@ test "metadata queries follow symlinks and preserve hard-link identity" {
   assert_true(@fs.identity(sym) == Some(id))
   debug_inspect(@fs.kind(sym), content="Regular")
   debug_inspect(@fs.kind(sym, follow_symlink=false), content="SymLink")
+  assert_true(@fs.path_exists(sym))
+  assert_true(@fs.is_file(sym))
+  assert_false(@fs.is_dir(sym))
   assert_eq(@fs.file_size(sym), 3L)
   guard @fs.identity(sym, follow_symlink=false) is Some(link_id) else {
     fail("missing symlink identity")
   }
   assert_true(link_id != id)
   @fs.remove_file(path)
+  assert_false(@fs.path_exists(sym))
+  @test.assert_raise(() => @fs.is_file(sym))
+  @test.assert_raise(() => @fs.is_dir(sym))
   @test.assert_raise(() => @fs.mtime(sym))
   ignore(@fs.mtime(sym, follow_symlink=false))
   assert_true(@fs.identity(sym, follow_symlink=false) == Some(link_id))
@@ -108,4 +114,47 @@ test "metadata queries follow symlinks and preserve hard-link identity" {
     fail("missing replacement identity")
   }
   assert_true(new_id != id)
+}
+
+///|
+#cfg(all(target="native", not(platform="windows")))
+test "a character device is neither a regular file nor a directory" {
+  assert_true(@fs.path_exists("/dev/null"))
+  assert_false(@fs.is_file("/dev/null"))
+  assert_false(@fs.is_dir("/dev/null"))
+}
+
+///|
+#cfg(all(target="native", platform="windows"))
+#borrow(link, target)
+extern "C" fn create_symbolic_link(
+  link : String,
+  target : String,
+  flags : UInt32,
+) -> Byte = "CreateSymbolicLinkW"
+
+///|
+#cfg(all(target="native", platform="windows"))
+extern "C" fn last_error() -> UInt32 = "GetLastError"
+
+///|
+#cfg(all(target="native", platform="windows"))
+test "Windows Native path queries use the attributes of a dangling link" {
+  let target = file_test_path()
+  for directory in [false, true] {
+    let link = file_test_path()
+    // Allow unprivileged creation in Developer Mode (2) and set the directory bit (1).
+    let flags = if directory { 3U } else { 2U }
+    if create_symbolic_link(link, target, flags) == b'\x00' {
+      let error = last_error()
+      if error == 1314 { // ERROR_PRIVILEGE_NOT_HELD
+        return
+      }
+      fail("CreateSymbolicLinkW failed with error \{error}")
+    }
+    defer (if directory { @fs.remove_dir(link) } else { @fs.remove_file(link) })
+    assert_true(@fs.path_exists(link))
+    assert_eq(@fs.is_dir(link), directory)
+    assert_eq(@fs.is_file(link), !directory)
+  }
 }

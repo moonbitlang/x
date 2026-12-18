@@ -17,6 +17,7 @@ extern "C" {
 #endif
 
 #include <errno.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -50,64 +51,17 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t moonbitlang_x_fs_get_error_message(void) {
   return bytes;
 }
 
-MOONBIT_FFI_EXPORT int
-moonbitlang_x_fs_stat_ffi(moonbitlang_x_os_string_t path) {
 #ifdef _WIN32
-  return GetFileAttributesW((LPCWSTR)path) == INVALID_FILE_ATTRIBUTES ? -1 : 0;
-#else
-  struct stat buffer;
-  int status = stat((const char *)path, &buffer);
-  return status;
-#endif
-}
-
-MOONBIT_FFI_EXPORT int
-moonbitlang_x_fs_is_dir_ffi(moonbitlang_x_os_string_t path) {
-#ifdef _WIN32
+// Keep the directory bit for reparse points, even for a dangling link.
+MOONBIT_FFI_EXPORT int64_t
+moonbitlang_x_fs_directory_attribute(moonbit_string_t path) {
   DWORD attrs = GetFileAttributesW((LPCWSTR)path);
   if (attrs == INVALID_FILE_ATTRIBUTES) {
-    return -1;
+    return -(int64_t)GetLastError();
   }
-  if (attrs & FILE_ATTRIBUTE_DIRECTORY) {
-    return 1;
-  }
-  return 0;
-#else
-  struct stat buffer;
-  int status = stat((const char *)path, &buffer);
-  if (status == -1) {
-    return -1;
-  }
-  if (S_ISDIR(buffer.st_mode)) {
-    return 1;
-  }
-  return 0;
-#endif
+  return (attrs & FILE_ATTRIBUTE_DIRECTORY) != 0;
 }
-
-MOONBIT_FFI_EXPORT int
-moonbitlang_x_fs_is_file_ffi(moonbitlang_x_os_string_t path) {
-#ifdef _WIN32
-  DWORD attrs = GetFileAttributesW((LPCWSTR)path);
-  if (attrs == INVALID_FILE_ATTRIBUTES) {
-    return -1;
-  }
-  if (!(attrs & FILE_ATTRIBUTE_DIRECTORY)) {
-    return 1;
-  }
-  return 0;
-#else
-  struct stat buffer;
-  int status = stat((const char *)path, &buffer);
-  if (status == -1) {
-    return -1;
-  }
-  if (S_ISREG(buffer.st_mode)) {
-    return 1;
-  }
-  return 0;
 #endif
-}
 
 MOONBIT_FFI_EXPORT int
 moonbitlang_x_fs_remove_dir_ffi(moonbitlang_x_os_string_t path) {

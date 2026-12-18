@@ -193,12 +193,46 @@ fn write_bytes_to_file_internal(
 }
 
 ///|
+#cfg(platform="windows")
 #borrow(path)
-extern "C" fn stat_ffi(path : OsString) -> Int32 = "moonbitlang_x_fs_stat_ffi"
+extern "C" fn directory_attribute(path : String) -> Int64 = "moonbitlang_x_fs_directory_attribute"
 
 ///|
+#cfg(platform="windows")
 fn path_exists_internal(path : String) -> Bool {
-  stat_ffi(OsString::from_string(path)) != -1
+  directory_attribute(path) >= 0
+}
+
+///|
+#cfg(platform="windows")
+fn is_dir_internal(path : String) -> Bool raise IOError {
+  let result = directory_attribute(path)
+  native_file_result(result, "GetFileAttributesW \{path}") == 1
+}
+
+///|
+#cfg(platform="windows")
+fn is_file_internal(path : String) -> Bool raise IOError {
+  !is_dir_internal(path)
+}
+
+///|
+#cfg(not(platform="windows"))
+fn native_path_kind(path : String) -> FileKind raise IOError {
+  // The legacy Native predicates take a NUL-terminated path.
+  kind(path.before("\u0000").unwrap_or(path[:]))
+}
+
+///|
+#cfg(not(platform="windows"))
+fn is_dir_internal(path : String) -> Bool raise IOError {
+  native_path_kind(path) is Directory
+}
+
+///|
+#cfg(not(platform="windows"))
+fn is_file_internal(path : String) -> Bool raise IOError {
+  native_path_kind(path) is Regular
 }
 
 ///|
@@ -225,28 +259,6 @@ fn create_dir_internal(path : String) -> Unit raise IOError {
   guard create_dir_ffi(OsString::from_string(path)) == 0 else {
     raise IOError(get_error_message())
   }
-}
-
-///|
-#borrow(path)
-extern "C" fn is_dir_ffi(path : OsString) -> Int32 = "moonbitlang_x_fs_is_dir_ffi"
-
-///|
-fn is_dir_internal(path : String) -> Bool raise IOError {
-  let res = is_dir_ffi(OsString::from_string(path))
-  guard res != -1 else { raise IOError(get_error_message()) }
-  res == 1
-}
-
-///|
-#borrow(path)
-extern "C" fn is_file_ffi(path : OsString) -> Int32 = "moonbitlang_x_fs_is_file_ffi"
-
-///|
-fn is_file_internal(path : String) -> Bool raise IOError {
-  let res = is_file_ffi(OsString::from_string(path))
-  guard res != -1 else { raise IOError(get_error_message()) }
-  res == 1
 }
 
 ///|
