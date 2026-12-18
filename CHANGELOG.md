@@ -4,6 +4,9 @@
 
 ### Changed
 
+- `@fs.read_file_to_string` and `@fs.write_string_to_file` share UTF-8 handling
+  across all backends. Unsupported encodings raise `IOError` before opening the file.
+
 - Native `@fs` uses runtime jobs for synchronous file opens, reads, writes, and
   flushes. On Windows, reads from a broken pipe now report EOF. (#424)
 

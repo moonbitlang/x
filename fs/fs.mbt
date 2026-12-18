@@ -39,22 +39,23 @@ pub fn read_file_to_bytes(path : String) -> Bytes raise IOError {
 }
 
 ///|
-/// Reads the content of a file specified by the given path and returns its
-/// content as `String`.
-///
-/// # Parameters
-///
-/// - `path` : The path to the file to be read.
-/// - `encoding~` : The encoding of the file. Only support `utf8` for now.
-///
-/// # Returns
-///
-/// - A `String` representing the content of the file.
+fn check_encoding(encoding : String) -> Unit raise IOError {
+  guard encoding == "utf8" else {
+    raise IOError(
+      "Unsupported encoding: \{encoding}, only utf8 is supported for now",
+    )
+  }
+}
+
+///|
+/// Reads a file as UTF-8, replacing malformed sequences with U+FFFD.
+/// Any encoding other than `"utf8"` raises `IOError` before the file is opened.
 pub fn read_file_to_string(
   path : String,
   encoding~ : String = "utf8",
 ) -> String raise IOError {
-  read_file_to_string_internal(path, encoding~)
+  check_encoding(encoding)
+  @utf8.decode_lossy(read_file_to_bytes(path))
 }
 
 ///|
@@ -72,19 +73,15 @@ pub fn write_bytes_to_file(
 }
 
 ///|
-/// Writes a `String` to a file at the specified path.
-///
-/// # Parameters
-///
-/// - `path` : The path to the file where the string will be written.
-/// - `content` : A `String` to be written to the file.
-/// - `encoding~` : The encoding of the file. Only support `utf8` for now.
+/// Writes a string to a file as UTF-8.
+/// Any encoding other than `"utf8"` raises `IOError` before the file is opened.
 pub fn write_string_to_file(
   path : String,
   content : String,
   encoding~ : String = "utf8",
 ) -> Unit raise IOError {
-  write_string_to_file_internal(path, content, encoding~)
+  check_encoding(encoding)
+  write_bytes_to_file(path, @utf8.encode(content))
 }
 
 ///|

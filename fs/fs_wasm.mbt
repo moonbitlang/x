@@ -207,19 +207,6 @@ fn read_file_to_bytes_internal(path : String) -> Bytes raise IOError {
 }
 
 ///|
-fn read_file_to_string_internal(
-  path : String,
-  encoding~ : String = "utf8",
-) -> String raise IOError {
-  guard encoding == "utf8" else {
-    raise IOError(
-      "Unsupported encoding: \{encoding}, only utf8 is supported for now",
-    )
-  }
-  @utf8.decode_lossy(read_file_to_bytes_internal(path))
-}
-
-///|
 #cfg(target="wasm-gc")
 fn write_bytes_to_file_internal(
   path : String,
@@ -230,20 +217,6 @@ fn write_bytes_to_file_internal(
     byte_array_to_extern(content),
   )
   guard res != -1 else { raise IOError(get_error_message()) }
-}
-
-///|
-fn write_string_to_file_internal(
-  path : String,
-  content : String,
-  encoding~ : String = "utf8",
-) -> Unit raise IOError {
-  guard encoding == "utf8" else {
-    raise IOError(
-      "Unsupported encoding: \{encoding}, only utf8 is supported for now",
-    )
-  }
-  write_bytes_to_file_internal(path, @utf8.encode(content))
 }
 
 ///|
