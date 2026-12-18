@@ -12,10 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Mode and positioned-I/O conventions follow moonbitlang/async's fs.c and thread_pool.c
-// at 6c3c4c886f63318e15450d15a4cd5d3016f09449.
-// No worker, cancellation, or private runtime job layout is used here.
-
 #ifndef _WIN32
 #define _FILE_OFFSET_BITS 64
 #endif
@@ -26,12 +22,49 @@
 #ifdef _WIN32
 #include <windows.h>
 #include <wchar.h>
+typedef HANDLE native_file_handle;
+typedef LPWSTR native_path;
+static const native_file_handle invalid_handle = INVALID_HANDLE_VALUE;
+// Win32 job errors use GetLastError codes.
+static const int32_t io_retry_error = 0;
 #else
-#include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
+typedef int native_file_handle;
+typedef char *native_path;
+static const native_file_handle invalid_handle = -1;
+static const int32_t io_retry_error = EINTR;
 #endif
 
+// Mode, CreateMode and SyncMode in file.mbt match the runtime's openat job.
+MOONBIT_EXPORT struct openat_job *moonbit_rt_make_openat_job(
+    native_file_handle parent, native_path path, int mode, int create_mode,
+    int append, int sync, int permission, uint32_t stat_request,
+    void *stat_buf, int32_t stat_buf_len);
+MOONBIT_EXPORT native_file_handle moonbit_rt_openat_job_get_fd(struct openat_job *job);
+MOONBIT_EXPORT struct read_job *moonbit_rt_make_read_job(
+    native_file_handle fd, char *buf, int offset, int len, int64_t position);
+MOONBIT_EXPORT struct write_job *moonbit_rt_make_write_job(
+    native_file_handle fd, char *buf, int offset, int len, int64_t position);
+MOONBIT_EXPORT struct fsync_job *moonbit_rt_make_fsync_job(
+    native_file_handle fd, int only_data);
+MOONBIT_EXPORT void moonbit_rt_run_job(void *job);
+MOONBIT_EXPORT int32_t moonbit_rt_job_get_err(void *job);
+MOONBIT_EXPORT int32_t moonbit_rt_job_get_ret(void *job);
+MOONBIT_EXPORT void moonbit_rt_free_job(void *job);
+
+static int64_t run_file_job(void *job, int32_t retry_error) {
+  int32_t error;
+  do {
+    moonbit_rt_run_job(job);
+    error = moonbit_rt_job_get_err(job);
+  } while (error != 0 && error == retry_error);
+  int64_t result = error ? -(int64_t)(uint32_t)error : moonbit_rt_job_get_ret(job);
+  moonbit_rt_free_job(job);
+  return result;
+}
+
+// Jobs release their own references to the borrowed path and I/O buffers.
 MOONBIT_FFI_EXPORT int64_t moonbitlang_x_file_open(
 #ifdef _WIN32
     moonbit_string_t path,
@@ -40,88 +73,43 @@ MOONBIT_FFI_EXPORT int64_t moonbitlang_x_file_open(
 #endif
     int32_t mode, int32_t create_mode, int32_t append, int32_t permission,
     int32_t sync) {
-#ifdef _WIN32
-  static const DWORD access[] = {
-      GENERIC_READ, GENERIC_WRITE, GENERIC_READ | GENERIC_WRITE};
-  static const DWORD creation[] = {
-      OPEN_EXISTING, TRUNCATE_EXISTING, OPEN_ALWAYS, CREATE_ALWAYS, CREATE_NEW};
-  DWORD desired = access[mode];
-  // Keep GENERIC_WRITE for TRUNCATE_EXISTING/CREATE_ALWAYS. Appending uses
-  // WriteFile's atomic end-of-file offset instead of a seek followed by write.
-  HANDLE handle = CreateFileW(
-      (LPCWSTR)path, desired,
-      FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
-      creation[create_mode],
-      FILE_ATTRIBUTE_NORMAL | (sync ? FILE_FLAG_WRITE_THROUGH : 0), NULL);
-  if (handle == INVALID_HANDLE_VALUE) {
-    return -(int64_t)GetLastError();
-  }
-  return (int64_t)(intptr_t)handle;
-#else
-  static const int access[] = {O_RDONLY, O_WRONLY, O_RDWR};
-  static const int creation[] = {
-      0, O_TRUNC, O_CREAT, O_CREAT | O_TRUNC, O_CREAT | O_EXCL};
-  int flags = access[mode] | creation[create_mode] | O_CLOEXEC;
-  if (append) flags |= O_APPEND;
 #ifdef __APPLE__
-  if (sync) flags |= O_SYNC;
-#else
-  if (sync == 1) flags |= O_DSYNC;
-  if (sync == 2) flags |= O_SYNC;
+  // Preserve O_SYNC for both Data and Full on macOS.
+  if (sync == 1) sync = 2;
 #endif
-  int fd;
+  // Even an empty stat request needs the length and returned mask.
+  const int32_t header_size = 8;
+  moonbit_incref(path);
+  struct openat_job *job = moonbit_rt_make_openat_job(
+      invalid_handle, (native_path)path, mode, create_mode, append, sync,
+      permission, 0, moonbit_make_bytes(header_size, 0), header_size);
+  native_file_handle fd;
+  int32_t error;
   do {
-    fd = open((const char *)path, flags, (mode_t)permission);
-  } while (fd < 0 && errno == EINTR);
-  return fd < 0 ? -(int64_t)errno : fd;
-#endif
+    moonbit_rt_run_job(job);
+    error = moonbit_rt_job_get_err(job);
+    fd = moonbit_rt_openat_job_get_fd(job);
+    // A failed post-open stat leaves the closed fd in the job. Retrying
+    // after a successful open could truncate the file a second time.
+  } while (error != 0 && error == io_retry_error && fd == invalid_handle);
+  moonbit_rt_free_job(job);
+  return error ? -(int64_t)(uint32_t)error : (int64_t)(intptr_t)fd;
 }
 
 MOONBIT_FFI_EXPORT int64_t moonbitlang_x_file_read(int64_t handle,
     uint8_t *buffer, int32_t offset, int32_t len, int64_t position) {
-#ifdef _WIN32
-  OVERLAPPED at = {0};
-  at.Offset = (DWORD)position;
-  at.OffsetHigh = (DWORD)((uint64_t)position >> 32);
-  DWORD count;
-  if (!ReadFile((HANDLE)(intptr_t)handle, buffer + offset, (DWORD)len, &count, &at)) {
-    DWORD error = GetLastError();
-    return error == ERROR_HANDLE_EOF ? 0 : -(int64_t)error;
-  }
-  return count;
-#else
-  ssize_t count;
-  do {
-    count = pread((int)handle, buffer + offset, (size_t)len, (off_t)position);
-  } while (count < 0 && errno == EINTR);
-  return count < 0 ? -(int64_t)errno : (int64_t)count;
-#endif
+  native_file_handle fd = (native_file_handle)(intptr_t)handle;
+  moonbit_incref(buffer);
+  struct read_job *job = moonbit_rt_make_read_job(fd, (char *)buffer, offset, len, position);
+  return run_file_job(job, io_retry_error);
 }
 
 MOONBIT_FFI_EXPORT int64_t moonbitlang_x_file_write(int64_t handle,
-    const uint8_t *buffer, int32_t offset, int32_t len, int64_t position) {
-#ifdef _WIN32
-  const int64_t sequential_write_position = -2;
-  OVERLAPPED at = {0};
-  // -1 requests atomic append; sequential writes use the handle's current position.
-  // Neither sentinel is accepted as a caller-supplied file offset.
-  at.Offset = (DWORD)position;
-  at.OffsetHigh = (DWORD)((uint64_t)position >> 32);
-  DWORD count;
-  if (!WriteFile((HANDLE)(intptr_t)handle, buffer + offset, (DWORD)len, &count,
-                position == sequential_write_position ? NULL : &at)) {
-    return -(int64_t)GetLastError();
-  }
-  return count;
-#else
-  ssize_t count;
-  do {
-    count = position < 0
-        ? write((int)handle, buffer + offset, (size_t)len)
-        : pwrite((int)handle, buffer + offset, (size_t)len, (off_t)position);
-  } while (count < 0 && errno == EINTR);
-  return count < 0 ? -(int64_t)errno : (int64_t)count;
-#endif
+    uint8_t *buffer, int32_t offset, int32_t len, int64_t position) {
+  native_file_handle fd = (native_file_handle)(intptr_t)handle;
+  moonbit_incref(buffer);
+  struct write_job *job = moonbit_rt_make_write_job(fd, (char *)buffer, offset, len, position);
+  return run_file_job(job, io_retry_error);
 }
 
 MOONBIT_FFI_EXPORT int64_t moonbitlang_x_file_size(int64_t handle) {
@@ -178,16 +166,8 @@ MOONBIT_FFI_EXPORT int64_t moonbitlang_x_file_legacy_length(int64_t handle) {
 }
 
 MOONBIT_FFI_EXPORT int64_t moonbitlang_x_file_sync(int64_t handle, int32_t only_data) {
-#ifdef _WIN32
-  return FlushFileBuffers((HANDLE)(intptr_t)handle) ? 0 : -(int64_t)GetLastError();
-#else
-#ifdef __APPLE__
-  int result = fsync((int)handle);
-#else
-  int result = only_data ? fdatasync((int)handle) : fsync((int)handle);
-#endif
-  return result < 0 ? -(int64_t)errno : 0;
-#endif
+  native_file_handle fd = (native_file_handle)(intptr_t)handle;
+  return run_file_job(moonbit_rt_make_fsync_job(fd, only_data), 0);
 }
 
 MOONBIT_FFI_EXPORT int64_t moonbitlang_x_file_close(int64_t handle) {
