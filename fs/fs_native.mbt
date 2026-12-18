@@ -157,19 +157,6 @@ fn read_file_to_bytes_internal(path : String) -> Bytes raise IOError {
 }
 
 ///|
-fn read_file_to_string_internal(
-  path : String,
-  encoding~ : String = "utf8",
-) -> String raise IOError {
-  guard encoding == "utf8" else {
-    raise IOError(
-      "Unsupported encoding: \{encoding}, only utf8 is supported for now",
-    )
-  }
-  @utf8.decode_lossy(read_file_to_bytes_internal(path))
-}
-
-///|
 fn write_bytes_to_file_internal(
   path : String,
   content : Bytes,
@@ -203,21 +190,6 @@ fn write_bytes_to_file_internal(
   }
   closed = true
   ignore(native_file_result(file_close_ffi(file), "close \{path}"))
-}
-
-///|
-fn write_string_to_file_internal(
-  path : String,
-  content : String,
-  encoding~ : String = "utf8",
-) -> Unit raise IOError {
-  guard encoding == "utf8" else {
-    raise IOError(
-      "Unsupported encoding: \{encoding}, only utf8 is supported for now",
-    )
-  }
-  let bytes = @utf8.encode(content)
-  write_bytes_to_file_internal(path, bytes)
 }
 
 ///|

@@ -32,8 +32,10 @@ test "whole-file overwrite and UTF-8 contract" {
     content="<Bytes: [0xff, 0x00, 0x61]>",
   )
   assert_eq(@fs.read_file_to_string(path), "\ufffd\u0000a")
-  @fs.write_string_to_file(path, "月亮🌙")
-  assert_eq(@fs.read_file_to_string(path), "月亮🌙")
+  let text = "月亮🌙"
+  @fs.write_string_to_file(path, text)
+  assert_eq(@fs.read_file_to_bytes(path), @encoding.encode(UTF8, text))
+  assert_eq(@fs.read_file_to_string(path), text)
   @fs.write_bytes_to_file(path, b"")
   assert_eq(@fs.read_file_to_bytes(path), b"")
   @fs.write_bytes_to_file(path, b"preserve on invalid encoding")
