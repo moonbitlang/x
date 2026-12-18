@@ -4,4 +4,4 @@ import {
   "moonbitlang/x/unicode",
 }
 
-warnings = "-1"
+warnings = "-1-20"

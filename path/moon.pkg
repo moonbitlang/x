@@ -4,4 +4,4 @@ import {
   "moonbitlang/x/path/internal/ffi",
 }
 
-warnings = "-1"
+warnings = "-1-20"

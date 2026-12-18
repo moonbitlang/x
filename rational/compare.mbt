@@ -200,4 +200,10 @@ pub impl[T : Integral] Compare for Rational[T] with fn compare(
 
 ///|
 #deprecated
-pub extend Rational with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend Rational with Compare::{
+  compare,
+  lt as op_lt,
+  le as op_le,
+  ge as op_ge,
+  gt as op_gt,
+}

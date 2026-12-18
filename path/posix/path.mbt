@@ -14,6 +14,7 @@
 
 ///|
 /// A newtype wrapper provide path operation methods.
+#deprecated("Use `Path` from `moonbitlang/core/path` for host-platform paths")
 #derive(Eq, Debug)
 pub(all) struct Path(String)
 
@@ -39,6 +40,7 @@ pub impl Show for Path with fn to_string(path) {
 ///   inspect(path.basename(), content="local")
 /// }
 /// ```
+#deprecated("Use `Path::basename` from `moonbitlang/core/path` instead")
 pub fn Path::basename(path : Path) -> StringView {
   // strip all trailing separator
   let path = path.0[:].trim_end(chars="/")
@@ -61,6 +63,7 @@ pub fn Path::basename(path : Path) -> StringView {
 ///   inspect(path.dirname(), content="usr")
 /// }
 /// ```
+#deprecated("Use `Path::dirname` from `moonbitlang/core/path` instead")
 pub fn Path::dirname(path : Path) -> Path {
   let mut path = path.0[:]
   guard !path.is_empty() else { "." }
@@ -89,6 +92,7 @@ pub fn Path::dirname(path : Path) -> Path {
 ///   inspect(path.extname(), content=".gz")
 /// }
 /// ```
+#deprecated("Use `Path::extname` from `moonbitlang/core/path` instead")
 pub fn Path::extname(path : Path) -> StringView {
   let basename = Path::basename(path)
   if basename == "." || basename == ".." {
@@ -113,6 +117,7 @@ pub fn Path::extname(path : Path) -> StringView {
 ///   json_inspect(path2.is_absolute(), content=false)
 /// }
 /// ```
+#deprecated("Use `Path::is_absolute` from `moonbitlang/core/path` instead")
 pub fn Path::is_absolute(path : Path) -> Bool {
   path.0 is ['/', ..]
 }
@@ -131,6 +136,7 @@ pub fn Path::is_absolute(path : Path) -> Bool {
 ///   assert_eq(@posix.Path::join("", ""), ".")
 /// }
 /// ```
+#deprecated("Use `Path::join` from `moonbitlang/core/path` instead")
 pub fn Path::join(lhs : Path, rhs : Path) -> Path {
   let lhs = lhs.0
   let rhs = rhs.0
@@ -156,6 +162,7 @@ pub fn Path::join(lhs : Path, rhs : Path) -> Path {
 ///   inspect(path.normalize(), content="/usr/bin/")
 /// }
 /// ```
+#deprecated("Use `Path::normalize` from `moonbitlang/core/path` instead")
 pub fn Path::normalize(path : Path) -> Path {
   Show::to_string(UnixPath::parse(path.0))
 }
@@ -188,6 +195,7 @@ fn trim_resolved_trailing_separators(path : Path) -> Path {
 ///   inspect(path.relative(base~), content="../share/doc")
 /// }
 /// ```
+#deprecated("Use `Path::relative` from `moonbitlang/core/path` instead and handle `ResolveError`")
 pub fn Path::relative(path : Path, base~ : Path) -> Path {
   let from = UnixPath::parse(Path::resolve(base).0)
   let to = UnixPath::parse(Path::resolve(path).0)
@@ -216,6 +224,7 @@ pub fn Path::relative(path : Path, base~ : Path) -> Path {
 ///
 /// Warning: cwd is already resolve symbolic link and normalized, but path doesn't.
 ///
+#deprecated("Use `Path::resolve` from `moonbitlang/core/path` instead and handle `ResolveError`")
 pub fn Path::resolve(path : Path) -> Path {
   let resolved = {
     guard !Path::is_absolute(path) else { Path::normalize(path) }
@@ -226,20 +235,26 @@ pub fn Path::resolve(path : Path) -> Path {
 
 ///|
 /// OS platform specific path delimiter for environment variables. e.g., PATH
+#deprecated("Use `delimiter` from `moonbitlang/core/path` for the host platform")
 pub let delimiter : Char = ':'
 
 ///|
 /// OS platform specific path component separator.
+#deprecated("Use `sep` from `moonbitlang/core/path` for the host platform")
 pub let sep : Char = '/'
 
 ///|
-#deprecated
+#deprecated("Use `==` and `!=` with `Path` from `moonbitlang/core/path` instead")
 pub extend Path with Eq::{not_equal, equal}
 
 ///|
-#deprecated
+#deprecated("Use `Debug::to_repr` with `Path` from `moonbitlang/core/path` instead")
 pub extend Path with Debug::{to_repr}
 
 ///|
-#deprecated
-pub extend Path with Show::{to_string, output}
+#deprecated("Use `Path::to_string` from `moonbitlang/core/path` instead")
+pub extend Path with Show::{to_string}
+
+///|
+#deprecated("Use `Show::output` with `Path` from `moonbitlang/core/path` instead")
+pub extend Path with Show::{output}
