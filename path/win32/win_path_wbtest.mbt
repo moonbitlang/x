@@ -239,3 +239,66 @@ test "WinPath parse extreme" {
   inspect(WinPath::parse("a::b"), content="a::b")
   inspect(WinPath::parse("C:\\a\\b.."), content="C:\\a\\b..")
 }
+
+///|
+test "drive-relative paths distinguish a device from an absolute drive root" {
+  for value in ["Q:", "q:main.mbt", "Q:..\\src"] {
+    assert_true(is_drive_relative(value))
+  }
+  for value in ["", "Q", "Q:/", "q:\\src", "1:src", "foo:bar", "\\src"] {
+    assert_false(is_drive_relative(value))
+  }
+  // An inherited per-drive directory would take precedence over the fallback.
+  if @env.get_env_var("=Q:") is None {
+    for
+      (cwd, expected) in [
+        ("q:\\work", "q:\\work"),
+        ("D:\\work", "Q:\\"),
+        ("/work", "Q:/work"),
+        ("\\work", "Q:\\work"),
+        ("work", "Q:\\work"),
+        ("", "Q:\\"),
+      ] {
+      assert_eq(current_dir_for_drive_with_cwd("Q:", cwd), expected)
+    }
+    assert_eq(resolve_with_cwd("Q:", "Q:\\work").0, "Q:\\work")
+    assert_eq(resolve_with_cwd("Q:src", "Q:\\work").0, "Q:\\work\\src")
+  }
+}
+
+///|
+test "normalization must not turn a relative component into a drive prefix" {
+  for raw in [".\\Q:file", "folder\\..\\Q:file", "./Q:file"] {
+    let normalized = Path::normalize(raw)
+    assert_eq(normalized.0, ".\\Q:file")
+    assert_false(is_drive_relative(normalized.0))
+    assert_eq(normalized.normalize().0, normalized.0)
+  }
+}
+
+///|
+test "UNC roots include the separator only when it exists" {
+  let root = "\\\\server\\share"
+  assert_eq(WinPath::parse(root).root_end, root.length())
+  assert_eq(WinPath::parse(root + "\\").root_end, root.length() + 1)
+  assert_eq(WinPath::parse(root + "\\dir").root_end, root.length() + 1)
+  assert_true(is_regular_win_root(WinPath::parse(root)))
+  for raw in ["", "Q:", "\\\\?\\", "\\\\.\\"] {
+    assert_false(is_regular_win_root(WinPath::parse(raw)))
+  }
+  assert_eq(skip_win_separators("x\\//\\y", 1), 5)
+}
+
+///|
+test "relative paths accept mixed separators and drive letter case" {
+  assert_eq(relative_resolved_paths("Q:\\SRC", "q:/src").0, "")
+  assert_eq(relative_resolved_paths("Q:\\a", "Q:/b").0, "..\\b")
+}
+
+///|
+test "resolve ordinary paths against the current directory without a drive prefix" {
+  let cwd = "Q:\\work"
+  assert_eq(resolve_with_cwd("a", cwd).0, "Q:\\work\\a")
+  assert_eq(resolve_with_cwd("..", cwd).0, "Q:\\")
+  assert_eq(resolve_with_cwd("", cwd).0, cwd)
+}
