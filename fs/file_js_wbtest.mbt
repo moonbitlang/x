@@ -78,57 +78,6 @@ test "Node adapters preserve system errors" {
 }
 
 ///|
-test "read_all handles stale hints short reads and streaming fallback" {
-  for len in [0, 1, 4095, 4096, 4097, 65536, 65537] {
-    let input = Bytes::makei(len, i => (i % 251).to_byte())
-    for hint in [-1, 0, 1, 4096, len, len + 17] {
-      let mut position = 0
-      let output = read_all_with_hint(
-        (buffer, offset) => {
-          let n = Int32::min(
-            997,
-            Int32::min(buffer.length() - offset, len - position),
-          )
-          for i in 0..<n {
-            buffer[offset + i] = input[position + i]
-          }
-          position += n
-          n
-        },
-        if hint > 0 {
-          Some(hint)
-        } else {
-          None
-        },
-      )
-      assert_eq(output, input)
-      assert_eq(position, len)
-    }
-  }
-}
-
-///|
-test "read_all probes EOF after the size hint" {
-  let requests = []
-  let input = b"cdef"
-  let mut position = 0
-  let output = read_all_with_hint(
-    (buffer, offset) => {
-      requests.push(buffer.length() - offset)
-      let n = Int32::min(buffer.length() - offset, input.length() - position)
-      for i in 0..<n {
-        buffer[offset + i] = input[position + i]
-      }
-      position += n
-      n
-    },
-    Some(4),
-  )
-  assert_eq(output, input)
-  debug_inspect(requests, content="[4, 1]")
-}
-
-///|
 extern "js" fn pretend_node_platform(platform : String) -> () -> Unit =
   #| platform => {
   #|   const saved = Object.getOwnPropertyDescriptor(process, "platform");

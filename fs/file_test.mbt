@@ -293,3 +293,52 @@ test "MutArrayView full reads accept fixed and growable arrays" {
   debug_inspect(fixed, content="<FixedArray: [0x61, 0x62, 0x63, 0x64]>")
   debug_inspect(dynamic, content="[0x61, 0x62, 0x63, 0x64]")
 }
+
+///|
+test "file access checks precede even empty reads and writes" {
+  let path = file_test_path()
+  @fs.write_file(path, b"data", sync=NoSync)
+  defer (@fs.remove_file(path) catch { _ => () })
+  let reader = @fs.open(path, mode=ReadOnly)
+  defer reader.close()
+  let writer = @fs.open(path, mode=WriteOnly)
+  defer writer.close()
+  let read_error = @test.expect_error(() => writer.read_exactly(0))
+  assert_true(read_error is Failure::Failure("file is not readable"))
+  let once_error = @test.expect_error(() => {
+    reader.write_once(b"", offset=0, len=0)
+  })
+  let at_error = @test.expect_error(() => reader.write_at(b"", position=0))
+  for err in [once_error, at_error] {
+    assert_true(err is Failure::Failure("file is not writable"))
+  }
+  assert_eq(writer.write_once(b"abc", offset=3, len=0), 0)
+  writer.write_at(b"!", position=1)
+  assert_eq(reader.read_all(), b"d!ta")
+}
+
+///|
+test "write_once respects the slice and the append mode" {
+  for append in [false, true] {
+    let path = file_test_path()
+    @fs.write_file(path, b"abcd", sync=NoSync)
+    defer (@fs.remove_file(path) catch { _ => () })
+    let file = @fs.open(path, mode=ReadWrite, append~)
+    defer file.close()
+    assert_eq(file.write_once(b"-XY-", offset=1, len=2), 2)
+    assert_eq(file.write_once(b"!?", offset=0, len=1), 1)
+    assert_eq(file.read_all(), if append { b"abcdXY!" } else { b"XY!d" })
+  }
+}
+
+///|
+test "mixing write and write_once advances one shared write cursor" {
+  let path = file_test_path()
+  let file = @fs.open(path, mode=ReadWrite, create_mode=CreateNew)
+  defer (@fs.remove_file(path) catch { _ => () })
+  defer file.close()
+  file.write(b"abc")
+  assert_eq(file.write_once(b"-de-", offset=1, len=2), 2)
+  file.write(b"f")
+  assert_eq(file.read_all(), b"abcdef")
+}
