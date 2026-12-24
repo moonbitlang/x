@@ -72,3 +72,28 @@ test "BigInt magnitudes retain all digits for either sign" {
   assert_eq(Integral::abs(large), large)
   assert_eq(Integral::abs(0N), 0N)
 }
+
+///|
+test "fallback comparison preserves value when both signs are reversed" {
+  // Exercise the defensive cross-product path before sign normalization.
+  // Public constructors normally move the sign into the numerator.
+  for (n, d) in [(3L, 2L), (-5L, 7L), (@int64.MAX_VALUE, 3L)] {
+    let normalized = new(n, d).unwrap()
+    let reversed : Rational64 = { numerator: -n, denominator: -d, }
+    assert_eq(Compare::compare(normalized, reversed), 0)
+    assert_eq(Compare::compare(reversed, normalized), 0)
+  }
+}
+
+///|
+test "zero prints without a denominator even before reduction" {
+  let zero : Rational64 = { numerator: 0, denominator: 7, }
+  assert_eq(Show::to_string(zero), "0")
+}
+
+///|
+test "common divisor stops at a zero remainder" {
+  assert_eq(gcd(15L, 0L), 15L)
+  assert_eq(gcd(0L, 15L), 15L)
+  assert_eq(gcd(42L, 30L), 6L)
+}

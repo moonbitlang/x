@@ -67,3 +67,17 @@ test "truncation keeps the sign and discards only the fractional part" {
     assert_eq(value.trunc(), expected)
   }
 }
+
+///|
+test "Int32 truncation does not negate the minimum numerator" {
+  let value = @rational.new(-2147483648, 3).unwrap()
+  assert_eq(value.trunc(), -715827882)
+  assert_eq(value.trunc(), value.ceil())
+}
+
+///|
+test "Int64 truncation does not negate the minimum numerator" {
+  let value = @rational.new(-9223372036854775808L, 3L).unwrap()
+  assert_eq(value.trunc(), -3074457345618258602L)
+  assert_eq(value.trunc(), value.ceil())
+}
