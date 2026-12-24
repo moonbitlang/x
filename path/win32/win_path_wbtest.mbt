@@ -302,3 +302,30 @@ test "resolve ordinary paths against the current directory without a drive prefi
   assert_eq(resolve_with_cwd("..", cwd).0, "Q:\\")
   assert_eq(resolve_with_cwd("", cwd).0, cwd)
 }
+
+///|
+test "relative paths preserve identical roots and distinguish different devices" {
+  assert_eq(relative_resolved_paths("\\", "\\").0, "")
+  assert_eq(relative_resolved_paths("\\", "Q:\\lib").0, "Q:\\lib")
+  assert_eq(relative_resolved_paths("Q:\\lib", "D:\\lib").0, "D:\\lib")
+}
+
+///|
+test "relative paths from a drive-less root drop only the root separator" {
+  let cwd = "/home/user"
+  assert_eq(relative_with_cwd("/", "/source", cwd).0, "source")
+  assert_eq(relative_with_cwd("/", "/source/lib", cwd).0, "source\\lib")
+  assert_eq(relative_with_cwd("/", "Q:\\src", cwd).0, "Q:\\src")
+  assert_eq(
+    relative_with_cwd("/", "\\\\server\\share", cwd).0,
+    "\\\\server\\share\\",
+  )
+}
+
+///|
+test "relative paths to a drive-less root climb once per component" {
+  let cwd = "/home/user"
+  assert_eq(relative_with_cwd("/source", "/", cwd).0, "..")
+  assert_eq(relative_with_cwd("/source/lib", "/", cwd).0, "..\\..")
+  assert_eq(relative_with_cwd("/", "/", cwd).0, "")
+}
