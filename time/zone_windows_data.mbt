@@ -257,32 +257,27 @@ fn Zone::from_windows_rules(
           )
           continue
         }
-        // At least one date is one-time. A mixed pair settles to the yearly
-        // event's offset after that event next occurs. Thus only neighboring
-        // years around the dated event are needed, not an arbitrary horizon.
-        let years = [start, end].filter_map(date => {
-          match date {
-            Once(wall) =>
-              Some(
-                fixed_days_to_year_ord(
-                  wall / 86400L + days_zero_year_to_unix_epoch,
-                ).0,
-              )
-            Annual(_) => None
-          }
-        })
+        let dates = [start, end]
         let candidates : Array[(Int64, Int32)] = []
         // Tag 0 enters daylight, tag 1 enters standard. Sorting the tag also
         // makes standard win when two events coincide, as for equal dates.
-        for tag, date in [start, end] {
-          let before = offsets[tag].seconds()
-          match date {
-            Once(wall) => candidates.push((wall - before.to_int64(), tag))
-            Annual(date) => {
-              let year = years[0] // The other member is the sole one-time date.
-              for year in (year - 1)..<=(year + 1) {
-                candidates.push((date.time(year, before), tag))
-              }
+        for tag, date in dates {
+          if date is Once(wall) {
+            candidates.push((wall - offsets[tag].seconds().to_int64(), tag))
+          }
+        }
+        // At least one date is absolute. For a mixed pair, express that
+        // instant in the clock used by the recurring rule before choosing
+        // neighboring years. The two local dates can straddle New Year.
+        for tag, date in dates {
+          if date is Annual(rule) {
+            let before = offsets[tag].seconds()
+            let wall = candidates[0].0 + before.to_int64()
+            let day = floor_div_int64(wall, 86400L) +
+              days_zero_year_to_unix_epoch
+            let year = fixed_days_to_year_ord(day).0
+            for y in (year - 1)..<=(year + 1) {
+              candidates.push((rule.time(y, before), tag))
             }
           }
         }
