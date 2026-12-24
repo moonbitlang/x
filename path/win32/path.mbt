@@ -384,9 +384,14 @@ fn relative_resolved_paths(from_orig : String, to_orig : String) -> Path {
   }
   let from_parts = split_win_parts(from_orig)
   let to_parts = split_win_parts(to_orig)
-  if from_parts.is_empty() ||
-    to_parts.is_empty() ||
-    !win_string_equal_ignore_case(from_parts[0], to_parts[0]) {
+  if from_parts.is_empty() || to_parts.is_empty() {
+    // A drive-less root has no components. Only descend or climb when
+    // both paths belong to that root. Keep a different device absolute.
+    guard WinPath::parse(from_orig).prefix is Root &&
+      WinPath::parse(to_orig).prefix is Root else {
+      return to_orig
+    }
+  } else if !win_string_equal_ignore_case(from_parts[0], to_parts[0]) {
     return to_orig
   }
   let mut common = 0
