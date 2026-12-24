@@ -143,3 +143,22 @@ test "closing an invalid descriptor propagates the OS error" {
   assert_true(code != 0)
   assert_eq(context, "close")
 }
+
+///|
+#cfg(all(target="native", not(platform="windows")))
+test "empty reads and writes validate access without invoking the OS" {
+  // The invalid descriptor makes an accidental OS request observable.
+  let file : File = {
+    handle: Some(FileHandle(-1L)),
+    mode: ReadWrite,
+    append: false,
+    read_position: 3,
+    write_position: 5,
+  }
+  let bytes : FixedArray[Byte] = [0xaa]
+  assert_eq(file.read_into(bytes.mut_view(start=1)), 0)
+  assert_eq(file.write_once(b"a", offset=1, len=0), 0)
+  assert_eq(file.read_position, 3L)
+  assert_eq(file.write_position, 5L)
+  assert_eq(bytes[0], b'\xaa')
+}

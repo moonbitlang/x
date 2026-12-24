@@ -342,3 +342,34 @@ test "mixing write and write_once advances one shared write cursor" {
   file.write(b"f")
   assert_eq(file.read_all(), b"abcdef")
 }
+
+///|
+test "read_all tolerates a file shrinking past the read cursor" {
+  let path = file_test_path()
+  @fs.write_file(path, b"abcdef", sync=NoSync)
+  defer (@fs.remove_file(path) catch { _ => () })
+  let reader = @fs.open(path, mode=ReadOnly)
+  defer reader.close()
+  assert_eq(reader.read_exactly(4), b"abcd")
+  @fs.write_file(path, b"x", sync=NoSync)
+  assert_eq(reader.read_all(), b"")
+  @fs.write_file(path, b"123456", sync=NoSync)
+  assert_eq(reader.read_all(), b"56")
+}
+
+///|
+test "positional transfers respect slices without moving the read cursor" {
+  let path = file_test_path()
+  let file = @fs.open(path, mode=ReadWrite, create_mode=CreateNew)
+  defer (@fs.remove_file(path) catch { _ => () })
+  defer file.close()
+  file.write(b"-abcdef-"[1:7])
+  file.write_at(b":012345:"[1:7], position=2)
+  let buffer : FixedArray[Byte] = FixedArray::make(8, b'-')
+  assert_eq(file.read_into_at(buffer.mut_view(start=1, end=7), position=1), 6)
+  assert_eq(Bytes::from_array(buffer[:]), b"-b01234-")
+  assert_eq(file.read_into_at(buffer.mut_view(start=1, end=7), position=5), 3)
+  assert_eq(Bytes::from_array(buffer[:]), b"-345234-")
+  assert_eq(file.read_exactly(4), b"ab01")
+  assert_eq(file.read_all(), b"2345")
+}
