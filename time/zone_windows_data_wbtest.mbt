@@ -722,6 +722,7 @@ test "mixed Windows end-of-day and simultaneous transitions" {
     },
   }
   let zone = Zone::from_windows_rules("Coincident mixed dates", None, [record])
+  assert_true(zone.stored_data().transitions.is_empty())
   assert_true(zone.is_fixed())
   let at = PlainDateTime::of(2024, 11, 3, hour=6).to_unix_second()
   for time in [at - 1, at, at + 1] {

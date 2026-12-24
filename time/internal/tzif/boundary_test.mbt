@@ -281,13 +281,38 @@ test "compatibility records are ignored and BytesView offsets are respected" {
 
 ///|
 test "error offsets are relative to the supplied view" {
+  let file = fixture()
+  let mismatched = Bytes::makei(file.length(), i => {
+    if i == 55 {
+      b'3'
+    } else {
+      file[i]
+    }
+  })
+  // The v4 fixture starts its second header at 51 and its data block at 95.
   let cases = [
     (fixture(version=b'5'), 4),
     (rfc_b5[:51].to_owned(), 51),
+    (mismatched, 55),
+    (file[:95].to_owned(), 71),
+    (fixture(types=[]), 87),
+    (fixture(standards=b"\x00\x00"), 71),
+    (fixture(names=b"UTC"), 103),
+    (fixture(transitions=[(1L, 0), (1L, 0)]), 103),
+    (fixture(transitions=[(1L, 0), (2L, 1)]), 112),
+    (fixture(types=[(0, 0, 4)]), 100),
+    (fixture(types=[(0, 0, 0), (3600, 1, 0)], standards=b"\x00\x02"), 112),
+    (fixture(version=b'3', leaps=[(78796800L, 2)]), 113),
+    (fixture(leaps=[(78796800L, 1), (94694401L, 3)]), 125),
+    (fixture(version=b'\x00') + b"extra", 54),
+    (file + b"extra", 105),
     (fixture(types=[(0, 2, 0)]), 95),
     (fixture(transitions=[(0L, 1)]), 103),
     (fixture(leaps=[(-1L, 1)]), 105),
     (fixture(footer=b"UTC"), 109),
+    // The footer starts at 106. Pinpoint an invalid week and trailing input.
+    (fixture(footer=b"EST5EDT,M3.6.0,M11.1.0"), 117),
+    (fixture(footer=b"UTC0DST!"), 113),
   ]
   for (file, expected_offset) in cases {
     let padded = b"prefix" + file + b"suffix"
