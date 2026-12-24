@@ -21,3 +21,22 @@ test "Windows file identity rejects an unknown volume and reserved indices" {
   assert_true(FileIdentity::from_stat(0, 42, windows=false) is Some(_))
   assert_true(FileIdentity::from_stat(7, -2, windows=true) is Some(_))
 }
+
+///|
+#cfg(any(target="native", target="wasm", target="js"))
+test "stat queries require all requested fields and accept extra ones" {
+  let kind = query_stat_property(STAT_KIND, fields => {
+    assert_eq(fields.length(), 2)
+    STAT_KIND | STAT_SIZE
+  })
+  assert_true(kind is Some(_))
+  let both = STAT_KIND | STAT_SIZE
+  for mask in [0U, STAT_KIND, STAT_SIZE, STAT_MTIME] {
+    let result = query_stat_property(both, fields => {
+      assert_eq(fields.length(), 3)
+      mask
+    })
+    assert_true(result is None)
+  }
+  assert_true(query_stat_property(both, _ => both | STAT_CTIME) is Some(_))
+}
