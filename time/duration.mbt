@@ -60,7 +60,7 @@ pub fn Duration::zero() -> Duration {
 }
 
 ///|
-/// Parses a ISO 8601 format string like `PT[n]H[n]M[n].[n]S`.
+/// Parses a complete ISO 8601 duration such as `PT1H2M3.5S`.
 #deprecated("Use `Duration::from_str` instead")
 pub fn Duration::from_string(str : String) -> Duration raise Error {
   Duration::parse_str(str)
@@ -80,7 +80,7 @@ fn Duration::parse_str(str : StringView) -> Duration raise Error {
     lexscan scanner {
       (re"^[0-9.\-]*" as n) + re"H" => hours = @string.from_str(n)
       (re"^[0-9.\-]*" as n) + re"M" => minutes = @string.from_str(n)
-      (re"^[0-9.\-]*" as s) + re"S" => {
+      (re"^[0-9.\-]*" as s) + re"S$" => {
         if s.is_empty() {
           fail(invalid_duration_err)
         }
@@ -117,6 +117,8 @@ fn Duration::parse_str(str : StringView) -> Duration raise Error {
 }
 
 ///|
+/// Parses the entire input as an ISO 8601 duration such as `PT1H2M3.5S`.
+/// Any characters after the seconds designator `S` cause an error.
 pub impl @string.FromStr for Duration with fn from_str(str) {
   Duration::parse_str(str)
 }

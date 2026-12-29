@@ -38,7 +38,8 @@ pub fn Period::zero() -> Period {
 }
 
 ///|
-/// Parses a ISO 8601 format string like `P[n]Y[n]M[n]D`.
+/// Parses the entire input as an ISO 8601 period such as `P1Y2M3D`.
+/// Any characters after the days designator `D` cause an error.
 pub fn Period::from_string(str : String) -> Period raise Error {
   // TODO: better parsing impl
   if str.length() < 2 || str.code_unit_at(0) != 'P' {
@@ -52,7 +53,7 @@ pub fn Period::from_string(str : String) -> Period raise Error {
     lexscan scanner {
       (re"^[0-9\-]*" as n) + re"Y" => years = @string.from_str(n)
       (re"^[0-9\-]*" as n) + re"M" => months = @string.from_str(n)
-      (re"^[0-9\-]*" as n) + re"D" => {
+      (re"^[0-9\-]*" as n) + re"D$" => {
         days = @string.from_str(n)
         break
       }

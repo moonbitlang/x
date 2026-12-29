@@ -16,6 +16,10 @@
 test "from_str" {
   inspect((@string.FromStr::from_str("PT0S") : @time.Duration), content="PT0S")
   inspect(
+    (@string.FromStr::from_str("PT1S2"[:4]) : @time.Duration),
+    content="PT1S",
+  )
+  inspect(
     (@string.FromStr::from_str("PT1H2M3.456789S") : @time.Duration),
     content="PT1H2M3.456789S",
   )
@@ -35,6 +39,9 @@ test "from_str" {
   })
   @test.assert_raise(() => (@string.FromStr::from_str("PT") : @time.Duration))
   @test.assert_raise(() => (@string.FromStr::from_str("PT1") : @time.Duration))
+  for input in ["PT1S2", "PT1S2M", "PT1Sxyz", "PT0.45S\n"] {
+    @test.assert_raise(() => (@string.FromStr::from_str(input) : @time.Duration))
+  }
 }
 
 ///|

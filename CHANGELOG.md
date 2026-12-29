@@ -4,6 +4,10 @@
 
 ### Changed
 
+- Parsing `@time.Duration` and `@time.Period` now rejects trailing text after
+  `S` and `D`, respectively. If the value is part of a larger string, pass
+  only the duration or period to the parser. (#437)
+
 - `@fs.is_file` and `@fs.is_dir` now include the path in more lookup errors.
   `@fs.path_exists` still returns `false` when a lookup fails.
 
