@@ -33,11 +33,27 @@ pub fn[T : CryptoHasher] hkdf_extract(T, BytesView, BytesView) -> Bytes
 
 pub fn[H : CryptoHasher] hmac(H, BytesView, BytesView) -> FixedArray[Byte]
 
+pub fn hybrid_kem_combine(BytesView, BytesView, BytesView) -> Bytes raise CryptoError
+
 pub fn[Data : ByteSource] md4(Data) -> FixedArray[Byte]
 
 pub fn md4_from_iter(Iter[Byte]) -> FixedArray[Byte]
 
 pub fn[Data : ByteSource] md5(Data) -> FixedArray[Byte]
+
+pub fn mlkem768_decapsulate(BytesView, BytesView) -> Bytes
+
+pub fn mlkem768_encapsulate(BytesView) -> (Bytes, Bytes) raise MlKemError
+
+pub fn mlkem768_encapsulate_deterministic(BytesView, BytesView) -> (Bytes, Bytes)
+
+pub fn mlkem768_keygen() -> (Bytes, Bytes) raise MlKemError
+
+pub fn mlkem768_keygen_from_seed(BytesView) -> (Bytes, Bytes)
+
+pub fn random_bytes(Int32) -> Bytes raise CryptoError
+
+pub fn random_gcm_nonce() -> Bytes raise CryptoError
 
 pub fn[Data : ByteSource] ripemd160(Data) -> FixedArray[Byte]
 
@@ -57,15 +73,31 @@ pub fn[Data : ByteSource] sha384(Data) -> FixedArray[Byte]
 
 pub fn sha384_from_iter(Iter[Byte]) -> FixedArray[Byte]
 
+pub fn sha3_224(BytesView) -> Bytes
+
+pub fn sha3_256(BytesView) -> Bytes
+
+pub fn sha3_384(BytesView) -> Bytes
+
+pub fn sha3_512(BytesView) -> Bytes
+
 pub fn[Data : ByteSource] sha512(Data) -> FixedArray[Byte]
 
 pub fn sha512_from_iter(Iter[Byte]) -> FixedArray[Byte]
+
+pub fn shake128(BytesView, Int32) -> Bytes
+
+pub fn shake256(BytesView, Int32) -> Bytes
 
 pub fn[Data : ByteSource] sm3(Data) -> FixedArray[Byte]
 
 pub fn sm3_from_iter(Iter[Byte]) -> FixedArray[Byte]
 
 pub fn uints_to_hex_string(Iter[UInt32]) -> String
+
+pub fn x25519(BytesView, BytesView) -> Bytes
+
+pub fn x25519_base(BytesView) -> Bytes
 
 // Errors
 pub suberror ChaChaError {
@@ -75,6 +107,10 @@ pub suberror ChaChaError {
 
 pub suberror CryptoError {
   InvalidCrypto(msg~ : String)
+}
+
+pub suberror MlKemError {
+  MlKemRandomUnavailable(msg~ : String)
 }
 
 // Types and methods
@@ -181,6 +217,42 @@ pub fn SM3::size(Self) -> Int32
 pub fn[Data : ByteSource] SM3::update(Self, Data) -> Unit
 pub fn SM3::update_from_iter(Self, Iter[Byte]) -> Unit
 pub impl CryptoHasher for SM3
+
+pub struct Sha3_256 {
+  state : Array[UInt64]
+  mut pos : Int32
+  mut finalized : Bool
+}
+pub fn Sha3_256::finalize(Self) -> Bytes
+pub fn Sha3_256::new() -> Self
+pub fn Sha3_256::update(Self, BytesView) -> Unit
+
+pub struct Sha3_512 {
+  state : Array[UInt64]
+  mut pos : Int32
+  mut finalized : Bool
+}
+pub fn Sha3_512::finalize(Self) -> Bytes
+pub fn Sha3_512::new() -> Self
+pub fn Sha3_512::update(Self, BytesView) -> Unit
+
+pub struct Shake128 {
+  state : Array[UInt64]
+  mut pos : Int32
+  mut started : Bool
+}
+pub fn Shake128::new() -> Self
+pub fn Shake128::squeeze_more(Self, Int32) -> Bytes
+pub fn Shake128::update(Self, BytesView) -> Unit
+
+pub struct Shake256 {
+  state : Array[UInt64]
+  mut pos : Int32
+  mut finalized : Bool
+}
+pub fn Shake256::new() -> Self
+pub fn Shake256::squeeze(Self, Int32) -> Bytes
+pub fn Shake256::update(Self, BytesView) -> Unit
 
 // Type aliases
 
