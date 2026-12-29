@@ -1,6 +1,7 @@
 warnings = "-alert_experimental"
 
 import {
+  "moonbitlang/core/buffer",
   "moonbitlang/core/cmp",
   "moonbitlang/core/simd",
 }

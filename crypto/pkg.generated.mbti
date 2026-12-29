@@ -10,6 +10,10 @@ pub fn aes_ecb_decrypt(BytesView, BytesView) -> Bytes raise CryptoError
 
 pub fn aes_ecb_encrypt(BytesView, BytesView) -> Bytes raise CryptoError
 
+pub fn aes_gcm_decrypt(BytesView, BytesView, BytesView, BytesView, BytesView) -> Bytes raise CryptoError
+
+pub fn aes_gcm_encrypt(BytesView, BytesView, BytesView, BytesView) -> GcmSealed raise CryptoError
+
 pub fn[D : ByteSource] bytes_to_hex_string(D) -> String
 
 #deprecated
@@ -20,6 +24,12 @@ pub fn[Data : ByteSource] chacha20(FixedArray[UInt32], UInt32, Data, nonce? : UI
 
 #deprecated
 pub fn[Data : ByteSource] chacha8(FixedArray[UInt32], UInt32, Data, nonce? : UInt32) -> FixedArray[Byte] raise
+
+pub fn[T : CryptoHasher] hkdf(T, BytesView, BytesView, BytesView, Int32) -> Bytes raise CryptoError
+
+pub fn[T : CryptoHasher] hkdf_expand(T, BytesView, BytesView, Int32) -> Bytes raise CryptoError
+
+pub fn[T : CryptoHasher] hkdf_extract(T, BytesView, BytesView) -> Bytes
 
 pub fn[H : CryptoHasher] hmac(H, BytesView, BytesView) -> FixedArray[Byte]
 
@@ -74,6 +84,11 @@ pub fn[K : ByteSource, N : ByteSource] ChaCha::chacha20(K, N, counter? : UInt32)
 pub fn[K : ByteSource, N : ByteSource] ChaCha::chacha8(K, N, counter? : UInt32) -> Self raise
 pub fn[D : ByteSource] ChaCha::transform(Self, D, FixedArray[Byte], offset? : Int32) -> Unit
 pub fn[D : ByteSource] ChaCha::transform_checked(Self, D, FixedArray[Byte], offset? : Int32) -> Unit raise ChaChaError
+
+pub struct GcmSealed {
+  ciphertext : Bytes
+  tag : Bytes
+}
 
 type MD4
 pub fn MD4::block_size(Self) -> Int32
