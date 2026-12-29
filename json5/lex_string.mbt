@@ -14,100 +14,117 @@
 
 ///|
 fn lex_string(ctx : ParseContext, quote : Char) -> String raise ParseError {
-  let buf = StringBuilder()
+  let input = ctx.input
+  let end = ctx.end_offset
+  let quote_u = quote.to_int()
   let mut start = ctx.offset
-  fn flush(end : Int32) {
-    if start > 0 && end > start {
-      buf.write_view(ctx.input[start:end])
-    }
-  }
-
-  for ;; {
-    match read_char(ctx) {
-      Some('\'' | '"' as c) =>
-        if c == quote {
-          flush(ctx.offset - 1)
-          break
+  let mut i = ctx.offset
+  let mut buf : StringBuilder? = None
+  while i < end {
+    let c = input.code_unit_at(i).to_int()
+    if c == quote_u {
+      ctx.offset = i + 1
+      match buf {
+        None => return if i > start { input[start:i].to_owned() } else { "" }
+        Some(b) => {
+          if i > start {
+            b.write_view(input[start:i])
+          }
+          return b.to_string()
         }
-      Some('\n' | '\r') => invalid_char(ctx, shift=-1)
-      Some('\\') => {
-        flush(ctx.offset - 1)
-        match read_char(ctx) {
-          Some('\n' | '\u{2028}' | '\u{2029}') => ()
-          Some('\r') =>
-            if ctx.offset < ctx.end_offset &&
-              ctx.input.code_unit_at(ctx.offset) == '\n' {
-              ctx.offset += 1
-            }
-          Some('b') => buf.write_char('\b')
-          Some('f') => buf.write_char('\u{0C}')
-          Some('n') => buf.write_char('\n')
-          Some('r') => buf.write_char('\r')
-          Some('t') => buf.write_char('\t')
-          Some('v') => buf.write_char('\u{0B}')
-          Some('\'') => buf.write_char('\'')
-          Some('"') => buf.write_char('"')
-          Some('\\') => buf.write_char('\\')
-          Some('0') => {
-            match read_char(ctx) {
-              None => ()
-              Some(c) => {
-                ctx.offset -= 1
-                if c is ('0'..<='9') {
-                  invalid_char(ctx)
-                }
-              }
-            }
-            buf.write_char('\u{00}')
-          }
-          Some('x') => {
-            let c = lex_hex_digits(ctx, 2)
-            buf.write_char(Int32::unsafe_to_char(c))
-          }
-          Some('u') => {
-            let c = lex_hex_digits(ctx, 4)
-            buf.write_char(Int32::unsafe_to_char(c))
-          }
-          Some(c) => {
-            if c is ('1'..<='9') {
-              invalid_char(ctx, shift=-1)
-            }
-            buf.write_char(c)
-          }
-          None => parse_error(InvalidEof)
-        }
-        start = ctx.offset
       }
-      Some(_) => continue
-      None => parse_error(InvalidEof)
     }
+    if c == 10 || c == 13 {
+      ctx.offset = i
+      invalid_char(ctx)
+    }
+    if c == 92 {
+      let b = match buf {
+        Some(b) => b
+        None => {
+          let nb = StringBuilder(capacity=i - start + 16)
+          buf = Some(nb)
+          nb
+        }
+      }
+      if i > start {
+        b.write_view(input[start:i])
+      }
+      ctx.offset = i + 1
+      match read_char(ctx) {
+        Some('\n' | '\u{2028}' | '\u{2029}') => ()
+        Some('\r') =>
+          if ctx.offset < end && input.code_unit_at(ctx.offset).to_int() == 10 {
+            ctx.offset += 1
+          }
+        Some('b') => b.write_char('\b')
+        Some('f') => b.write_char('\u{0C}')
+        Some('n') => b.write_char('\n')
+        Some('r') => b.write_char('\r')
+        Some('t') => b.write_char('\t')
+        Some('v') => b.write_char('\u{0B}')
+        Some('\'') => b.write_char('\'')
+        Some('"') => b.write_char('"')
+        Some('\\') => b.write_char('\\')
+        Some('0') => {
+          if ctx.offset < end {
+            let nxt = input.code_unit_at(ctx.offset).to_int()
+            if nxt >= 48 && nxt <= 57 {
+              invalid_char(ctx)
+            }
+          }
+          b.write_char('\u{00}')
+        }
+        Some('x') => {
+          let h = lex_hex_digits(ctx, 2)
+          b.write_char(Int32::unsafe_to_char(h))
+        }
+        Some('u') => {
+          let h = lex_hex_digits(ctx, 4)
+          b.write_char(Int32::unsafe_to_char(h))
+        }
+        Some(ec) => {
+          if ec is ('1'..<='9') {
+            invalid_char(ctx, shift=-1)
+          }
+          b.write_char(ec)
+        }
+        None => parse_error(InvalidEof)
+      }
+      i = ctx.offset
+      start = i
+      continue
+    }
+    i += 1
   }
-  buf.to_string()
+  ctx.offset = end
+  parse_error(InvalidEof)
 }
 
 ///|
 fn lex_hex_digits(ctx : ParseContext, n : Int32) -> Int32 raise ParseError {
+  let input = ctx.input
+  let end = ctx.end_offset
+  let mut i = ctx.offset
   let mut r = 0
   for _ in 0..<n {
-    match read_char(ctx) {
-      Some(c) =>
-        if c >= 'A' {
-          let d = (c.to_int() & (32).lnot()) - 'A'.to_int() + 10
-          if d > 15 {
-            invalid_char(ctx, shift=-1)
-          }
-          r = (r << 4) | d
-        } else if c >= '0' {
-          let d = c.to_int() - '0'.to_int()
-          if d > 9 {
-            invalid_char(ctx, shift=-1)
-          }
-          r = (r << 4) | d
-        } else {
-          invalid_char(ctx, shift=-1)
-        }
-      None => parse_error(InvalidEof)
+    if i >= end {
+      ctx.offset = i
+      parse_error(InvalidEof)
+    }
+    let c = input.code_unit_at(i).to_int()
+    i += 1
+    if c >= 48 && c <= 57 {
+      r = (r << 4) | (c - 48)
+    } else if c >= 65 && c <= 70 {
+      r = (r << 4) | (c - 55)
+    } else if c >= 97 && c <= 102 {
+      r = (r << 4) | (c - 87)
+    } else {
+      ctx.offset = i
+      invalid_char(ctx, shift=-1)
     }
   }
+  ctx.offset = i
   r
 }

@@ -14,32 +14,43 @@
 
 ///|
 fn lex_hexadecimal(ctx : ParseContext, neg~ : Bool) -> Double raise ParseError {
-  match read_char(ctx) {
-    Some(c) => {
-      if c is ('0'..<='9' | 'a'..<='f' | 'A'..<='F') {
-        let n = lex_hexadecimal_integer(ctx, hex_digit_to_int(c))
-        return if neg { -n } else { n }
-      }
-      ctx.offset -= 1
-      invalid_char(ctx)
-    }
-    None => parse_error(InvalidEof)
+  let input = ctx.input
+  let end = ctx.end_offset
+  if ctx.offset >= end {
+    parse_error(InvalidEof)
   }
-}
-
-///|
-fn lex_hexadecimal_integer(ctx : ParseContext, n : Int32) -> Double {
-  for n = n.to_double() {
-    match read_char(ctx) {
-      Some(c) => {
-        if c is ('0'..<='9' | 'a'..<='f' | 'A'..<='F') {
-          continue n * 16.0 + hex_digit_to_int(c).to_double()
-        }
-        ctx.offset -= 1
-        return n
-      }
-      None => return n
+  let c = input.code_unit_at(ctx.offset).to_int()
+  let d0 = if c >= 48 && c <= 57 {
+    c - 48
+  } else if c >= 65 && c <= 70 {
+    c - 55
+  } else if c >= 97 && c <= 102 {
+    c - 87
+  } else {
+    invalid_char(ctx)
+  }
+  let mut i = ctx.offset + 1
+  let mut n = d0.to_double()
+  while i < end {
+    let ch = input.code_unit_at(i).to_int()
+    if ch >= 48 && ch <= 57 {
+      n = n * 16.0 + (ch - 48).to_double()
+      i += 1
+    } else if ch >= 65 && ch <= 70 {
+      n = n * 16.0 + (ch - 55).to_double()
+      i += 1
+    } else if ch >= 97 && ch <= 102 {
+      n = n * 16.0 + (ch - 87).to_double()
+      i += 1
+    } else {
+      break
     }
+  }
+  ctx.offset = i
+  if neg {
+    -n
+  } else {
+    n
   }
 }
 

@@ -382,4 +382,34 @@ test "parses whitespace" {
   let json = test_parse("{\t\u000b\u000c \u00A0\uFEFF\n\r\u2028\u2029\u2003}")
   @debug.assert_eq(json, Json::object(Map([])))
 }
+
+///|
+test "parses fast-path and fallback numeric boundary values bit-identically" {
+  let cases = [
+    "0", "-0", "+0", "0.0", "-0.0", "-0.000", "0.", "-0.", ".5", "-.5", "+.5", "0.1",
+    "0.2", "0.3", "12.345", "-987654.32109", "999999999999999", "-999999999999999",
+    "9007199254740991", "9007199254740992", "9007199254740993", "0.000000000000001",
+    "0.0000000000000000000001", "1234567890.12345", "1234567890.123456789", "1e-5",
+    "1.23e+10", "-1.5e-20",
+  ]
+  for s in cases {
+    let expected = @string.parse_double(s)
+    match test_parse(s) {
+      Number(actual, ..) =>
+        @debug.assert_eq(
+          actual.reinterpret_as_uint64(),
+          expected.reinterpret_as_uint64(),
+        )
+      _ => fail("expected Number for \{s}")
+    }
+  }
+}
+
+///|
+test "parses block comment star runs and unescaped/escaped strings" {
+  @debug.assert_eq(
+    test_parse("{/***/a:/**/'plain',b:\"\"}"),
+    Json::object(Map([("a", Json::string("plain")), ("b", Json::string(""))])),
+  )
+}
 //endregion

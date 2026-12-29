@@ -4,6 +4,11 @@
 
 ### Changed
 
+- `@json5.parse` now uses direct UTF-16 code-unit scanning, lazy `StringBuilder`
+  allocation on unescaped strings and unquoted keys, direct ASCII token dispatch,
+  and Clinger's exact IEEE-754 decimal fast path, improving parsing throughput
+  without changing syntax or error semantics.
+
 - `@fs.is_file` and `@fs.is_dir` now include the path in more lookup errors.
   `@fs.path_exists` still returns `false` when a lookup fails.
 
