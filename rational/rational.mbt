@@ -672,11 +672,8 @@ pub fn[T : Integral] Rational::floor(self : Rational[T]) -> T {
 ///
 #as_free_fn
 pub fn[T : Integral] Rational::trunc(self : Rational[T]) -> T {
-  if self.numerator.signum() < 0 {
-    -(-self.numerator / self.denominator)
-  } else {
-    self.numerator / self.denominator
-  }
+  // Integer division truncates toward zero. Negating MIN_VALUE would overflow.
+  self.numerator / self.denominator
 }
 
 ///|
