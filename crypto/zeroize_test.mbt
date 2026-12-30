@@ -49,7 +49,9 @@ test "is_zeroized_detects_any_non_zero_byte" {
 test "zeroize_key_material_after_encryption" {
   let key = Bytes::make(32, b'\x01')
   let _ = @crypto.aes_gcm_encrypt(
-    key[:], b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00", b"payload",
+    key[:],
+    b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
+    b"payload",
     b"aad",
   )
   assert_false(@crypto.is_zeroized(key[:]))
