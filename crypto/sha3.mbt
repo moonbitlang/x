@@ -13,8 +13,8 @@
 // limitations under the License.
 
 //
-// SHA-3 / SHAKE (FIPS 202) — 纯 MoonBit，无 FFI。
-// 这是 ML-KEM（FIPS 203）的前置依赖：G=SHA3-512、H=SHA3-256、J/PRF=SHAKE256、XOF=SHAKE128。
+// SHA-3 / SHAKE (FIPS 202) - pure MoonBit, no FFI.
+// Prerequisites for ML-KEM (FIPS 203): G=SHA3-512, H=SHA3-256, J/PRF=SHAKE256, XOF=SHAKE128.
 
 ///|
 let sha3_rate_224 : Int32 = 144
@@ -38,7 +38,7 @@ let shake_rate_256 : Int32 = 136
 const NOT64 : UInt64 = 0xFFFFFFFFFFFFFFFFUL
 
 ///|
-/// Keccak-f[1600] 的 ρ 偏移量，索引 = x + 5*y。
+/// rho rotation offsets of Keccak-f[1600]; index = x + 5*y.
 let keccak_rho : Array[Int32] = [
   0, 1, 62, 28, 27, 36, 44, 6, 55, 20, 3, 10, 43, 25, 39, 41, 45, 15, 21, 8, 18,
   2, 61, 56, 14,
@@ -64,7 +64,7 @@ fn keccak_rot(x : UInt64, n : Int32) -> UInt64 {
 }
 
 ///|
-/// 就地做 Keccak-f[1600]。`a` 长度必须为 25。
+/// Keccak-f[1600] in place. `a` must have length 25.
 fn keccak_f(a : Array[UInt64]) -> Unit {
   let c : Array[UInt64] = Array::make(5, 0UL)
   let b : Array[UInt64] = Array::make(25, 0UL)
@@ -99,7 +99,7 @@ fn keccak_f(a : Array[UInt64]) -> Unit {
 }
 
 ///|
-/// 海绵结构：吸收 `input`，按 `pad` 补位，挤出 `out_len` 字节。
+/// Sponge: absorb `input`, pad with `pad`, squeeze `out_len` bytes.
 fn keccak_sponge(
   input : Bytes,
   rate : Int32,
@@ -136,44 +136,44 @@ fn keccak_sponge(
 }
 
 ///|
-/// SHA3-256，输出 32 字节。
+/// SHA3-256; outputs 32 bytes.
 pub fn sha3_256(data : BytesView) -> Bytes {
   keccak_sponge(data.to_owned(), sha3_rate_256, b'\x06', 32)
 }
 
 ///|
-/// SHA3-512，输出 64 字节。
+/// SHA3-512; outputs 64 bytes.
 pub fn sha3_512(data : BytesView) -> Bytes {
   keccak_sponge(data.to_owned(), sha3_rate_512, b'\x06', 64)
 }
 
 ///|
-/// SHA3-384，输出 48 字节。
+/// SHA3-384; outputs 48 bytes.
 pub fn sha3_384(data : BytesView) -> Bytes {
   keccak_sponge(data.to_owned(), sha3_rate_384, b'\x06', 48)
 }
 
 ///|
-/// SHA3-224，输出 28 字节。
+/// SHA3-224; outputs 28 bytes.
 pub fn sha3_224(data : BytesView) -> Bytes {
   keccak_sponge(data.to_owned(), sha3_rate_224, b'\x06', 28)
 }
 
 ///|
-/// SHAKE128 可扩展输出，`out_len` 字节（FIPS 202 无长度上限，这里只受内存限制）。
+/// SHAKE128 extendable output of `out_len` bytes (FIPS 202 sets no upper bound; here only memory limits it).
 pub fn shake128(data : BytesView, out_len : Int32) -> Bytes {
   keccak_sponge(data.to_owned(), shake_rate_128, b'\x1f', out_len)
 }
 
 ///|
-/// SHAKE256 可扩展输出，`out_len` 字节。
+/// SHAKE256 extendable output of `out_len` bytes.
 pub fn shake256(data : BytesView, out_len : Int32) -> Bytes {
   keccak_sponge(data.to_owned(), shake_rate_256, b'\x1f', out_len)
 }
 
 ///|
-/// 可增量喂数据的 SHA3-256。`update` / `finalize` 不抛错：调用顺序由使用者保证
-/// （`finalize` 只应调用一次），这样它能直接当 `CryptoHasher` 风格的积木用。
+/// Incremental SHA3-256. `update` / `finalize` do not raise: ordering is the caller's responsibility
+/// (`finalize` should be called once), so it works as a `CryptoHasher`-style building block.
 
 ///|
 pub struct Sha3_256 {
@@ -265,7 +265,7 @@ pub fn Sha3_512::finalize(self : Sha3_512) -> Bytes {
 }
 
 ///|
-/// SHAKE256 可增量抽象（`out_len` 在构造时定死），ML-KEM 的 PRF 直接用一次性版本。
+/// Incremental SHAKE256 (`out_len` is fixed at construction); the ML-KEM PRF uses the one-shot version.
 pub struct Shake256 {
   state : Array[UInt64]
   mut pos : Int32
@@ -293,7 +293,7 @@ pub fn Shake256::update(self : Shake256, data : BytesView) -> Unit {
 }
 
 ///|
-/// 一次性挤出 `out_len` 字节（等价于 `shake256(input, out_len)`）。
+/// Squeeze `out_len` bytes in one shot (equivalent to `shake256(input, out_len)`).
 pub fn Shake256::squeeze(self : Shake256, out_len : Int32) -> Bytes {
   self.finalized = true
   self.state[self.pos / 8] = self.state[self.pos / 8] ^
@@ -315,7 +315,7 @@ pub fn Shake256::squeeze(self : Shake256, out_len : Int32) -> Bytes {
 }
 
 ///|
-/// SHAKE128 的流式挤出（ML-KEM 的 XOF 需要一个能连续取字节的源）。
+/// Streaming squeeze for SHAKE128 (the ML-KEM XOF needs a source that can be read byte by byte).
 pub struct Shake128 {
   state : Array[UInt64]
   mut pos : Int32
@@ -343,7 +343,7 @@ pub fn Shake128::update(self : Shake128, data : BytesView) -> Unit {
 }
 
 ///|
-/// 连续挤出 `n` 字节；多次调用等价于一次挤出总长度的前缀，符合 SHAKE 的前缀性质。
+/// Squeeze `n` more bytes; successive calls are the prefix of one longer squeeze, matching SHAKE's prefix property.
 pub fn Shake128::squeeze_more(self : Shake128, n : Int32) -> Bytes {
   if !self.started {
     self.started = true

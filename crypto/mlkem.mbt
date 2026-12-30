@@ -13,14 +13,14 @@
 // limitations under the License.
 
 //
-// ML-KEM-768（FIPS 203）——纯 MoonBit，无 FFI。
+// ML-KEM-768 (FIPS 203) - pure MoonBit, no FFI.
 //
-// 实现取向：正确性与可读性优先，不做 Montgomery/预计算优化。
-//  - NTT / NTT^{-1} 严格按 FIPS 203 Alg 9/10（ζ = 17，BitRev7 顺序，逆变换 × 3303）。
-//  - 多项式乘法在**普通域**做负循环 schoolbook，而不是复刻 Kyber 参考实现的 basemul：
-//    采样得到的 Â 先做一次 NTT^{-1} 得到 A，乘积结果再 NTT 回 NTT 域去编码，
-//    数学上与参考实现逐字节等价（NTT 在 Kyber 参数下是精确变换，无舍入）。
-//  - 跨实现证据：与本机 `cryptography` 51.0.1 的 MLKEM768 互解（见 mlkem_wbtest.mbt）。
+// Design stance: correctness and readability first; no Montgomery or precomputation tricks.
+// - NTT / NTT^{-1} follow FIPS 203 Alg. 9/10 exactly (zeta = 17, BitRev7 order, inverse scaled by 3303).
+// - Polynomial multiplication is a negacyclic schoolbook product in the **normal** domain instead of mirroring the Kyber reference `basemul`:
+// the sampled A-hat is mapped back with one NTT^{-1} to A, the product is transformed again before encoding,
+// which is byte-exact with the reference implementation (over the Kyber ring the NTT is an exact transform, no rounding).
+// - Cross-implementation evidence: byte-level interop with `cryptography` 51.0.1 MLKEM768 in both directions (see mlkem_wbtest.mbt).
 
 ///|
 const MLKEM_K : Int32 = 3
@@ -46,7 +46,7 @@ pub suberror MlKemError {
 }
 
 ///|
-/// 取模到 [0, q)。
+/// Reduce a coefficient into [0, q).
 fn mlkem_mod_q(v : Int64) -> Int32 {
   let m = v % 3329L
   if m < 0L {
@@ -88,7 +88,7 @@ fn mlkem_bitrev7(i : Int32) -> Int32 {
 }
 
 ///|
-/// ζ^i 表（i = 1..127），索引 0 不用。
+/// Table of zeta^i (i = 1..127); index 0 is unused.
 fn mlkem_zetas() -> Array[Int32] {
   let t = Array::make(128, 0)
   for i in 1..<128 {
@@ -98,7 +98,7 @@ fn mlkem_zetas() -> Array[Int32] {
 }
 
 ///|
-/// FIPS 203 Alg 9：NTT。原地，输入输出系数都在 [0, q)。
+/// FIPS 203 Alg. 9: NTT. In place; input and output coefficients are all in [0, q).
 fn mlkem_ntt(f : Array[Int32]) -> Unit {
   let zetas = mlkem_zetas()
   let mut i = 1
@@ -170,7 +170,7 @@ fn mlkem_poly_sub(a : Array[Int32], b : Array[Int32]) -> Array[Int32] {
 }
 
 ///|
-/// 负循环卷积（mod x^256 + 1）：两个普通域多项式相乘。
+/// Negacyclic convolution (mod x^256 + 1): multiply two normal-domain polynomials.
 fn mlkem_poly_mul(a : Array[Int32], b : Array[Int32]) -> Array[Int32] {
   let acc = Array::make(256, 0L)
   for i in 0..<256 {
@@ -203,7 +203,7 @@ fn mlkem_poly_add_assign(a : Array[Int32], b : Array[Int32]) -> Unit {
 }
 
 ///|
-/// 位打包：把 `coeffs` 每个系数按 `d` bit 小端拼接。
+/// Bit packing: concatenate every coefficient of `coeffs` as `d` bits, little-endian.
 fn mlkem_bit_enc(coeffs : Array[Int32], d : Int32) -> Bytes {
   let out = @buffer.Buffer()
   let mut acc = 0
@@ -275,7 +275,7 @@ fn mlkem_get_bit(b : BytesView, pos : Int32) -> Int32 {
 }
 
 ///|
-/// FIPS 203 Alg 8：从 64·η 字节做中心二项分布采样。
+/// FIPS 203 Alg. 8: centered binomial sampling from 64*eta bytes.
 fn mlkem_cbd(prf : BytesView, eta : Int32) -> Array[Int32] {
   let r = mlkem_poly_zero()
   for i in 0..<256 {
@@ -291,7 +291,7 @@ fn mlkem_cbd(prf : BytesView, eta : Int32) -> Array[Int32] {
 }
 
 ///|
-/// FIPS 203 Alg 7：SampleNTT（拒绝采样，XOF = SHAKE128(ρ‖j‖i)）。
+/// FIPS 203 Alg. 7: SampleNTT (rejection sampling, XOF = SHAKE128(rho||j||i)).
 fn mlkem_sample_ntt(rho : BytesView, j : Int32, i : Int32) -> Array[Int32] {
   let xof = Shake128::new()
   let seed = @buffer.Buffer()
@@ -333,7 +333,7 @@ fn mlkem_prf(sigma : BytesView, n : Int32, out_len : Int32) -> Bytes {
 }
 
 ///|
-/// 采样整张 A（普通域）：A[i][j] = NTT^{-1}(SampleNTT(ρ, j, i))。
+/// Sample the whole matrix A in the normal domain: A[i][j] = NTT^{-1}(SampleNTT(rho, j, i)).
 fn mlkem_expand_matrix(rho : BytesView) -> Array[Array[Array[Int32]]] {
   let rows : Array[Array[Array[Int32]]] = []
   for i in 0..<MLKEM_K {
@@ -380,7 +380,7 @@ fn mlkem_concat(parts : Array[Bytes]) -> Bytes {
 }
 
 ///|
-/// K-PKE 加密（FIPS 203 Alg 14）。`ek` = t̂‖ρ，`m` = 32 字节消息，`r` = 32 字节种子。
+/// K-PKE encryption (FIPS 203 Alg. 14). `ek` = t-hat||rho, `m` = 32-byte message, `r` = 32-byte seed.
 fn mlkem_kpke_encrypt(ek : BytesView, m : BytesView, r : BytesView) -> Bytes {
   let t : Array[Array[Int32]] = []
   for i in 0..<MLKEM_K {
@@ -425,7 +425,7 @@ fn mlkem_kpke_encrypt(ek : BytesView, m : BytesView, r : BytesView) -> Bytes {
 }
 
 ///|
-/// K-PKE 解密（FIPS 203 Alg 15），返回 32 字节消息。
+/// K-PKE decryption (FIPS 203 Alg. 15); returns a 32-byte message.
 fn mlkem_kpke_decrypt(dk_pke : BytesView, ct : BytesView) -> Bytes {
   let s : Array[Array[Int32]] = []
   for i in 0..<MLKEM_K {
@@ -462,8 +462,8 @@ fn mlkem_bytes_eq(a : BytesView, b : BytesView) -> Bool {
 }
 
 ///|
-/// 从 64 字节种子（d‖z）生成 ML-KEM-768 密钥对，返回 (pk, sk)。
-/// pk = 1184 B，sk = 2400 B（FIPS 203 §7.2 的固定布局）。
+/// Derive an ML-KEM-768 key pair from a 64-byte seed (d||z); returns (pk, sk).
+/// pk = 1184 B and sk = 2400 B, the fixed layout of FIPS 203 Section 7.2.
 pub fn mlkem768_keygen_from_seed(seed : BytesView) -> (Bytes, Bytes) {
   let d = seed[0:32]
   let z = seed[32:64]
@@ -512,7 +512,7 @@ fn mlkem_ntt_copy(p : Array[Int32]) -> Array[Int32] {
 }
 
 ///|
-/// 用平台熵生成 ML-KEM-768 密钥对。取不到熵就报错（fail-closed），绝不回退到弱随机。
+/// Generate an ML-KEM-768 key pair from platform entropy. Raises when entropy is unavailable (fail-closed); never falls back to a weak PRNG.
 pub fn mlkem768_keygen() -> (Bytes, Bytes) raise MlKemError {
   let seed = random_bytes(64) catch {
     _ =>
@@ -522,7 +522,7 @@ pub fn mlkem768_keygen() -> (Bytes, Bytes) raise MlKemError {
 }
 
 ///|
-/// 封装：返回 (共享密钥 32 B, 密文 1088 B)。
+/// Encapsulate: returns (32-byte shared secret, 1088-byte ciphertext).
 pub fn mlkem768_encapsulate(pk : BytesView) -> (Bytes, Bytes) raise MlKemError {
   guard pk.length() == 1184 else {
     raise MlKemRandomUnavailable(msg="ML-KEM-768 pk must be 1184 bytes")
@@ -535,7 +535,7 @@ pub fn mlkem768_encapsulate(pk : BytesView) -> (Bytes, Bytes) raise MlKemError {
 }
 
 ///|
-/// 确定性封装（`m` 由调用方给出，仅用于测试向量/互操作）。
+/// Deterministic encapsulation (`m` is supplied by the caller; only for test vectors and interop).
 pub fn mlkem768_encapsulate_deterministic(
   pk : BytesView,
   m : BytesView,
@@ -552,11 +552,11 @@ pub fn mlkem768_encapsulate_deterministic(
 }
 
 ///|
-/// 解封装：**永不抛错**。ct/sk 非法时返回 32 字节伪随机值（FIPS 203 隐式拒绝）。
-/// 比较 `c' == c` 走常数时间（无早退、无分支依赖数据）。
+/// Decapsulate: **never raises**. A malformed ct/sk yields a 32-byte pseudorandom value instead (FIPS 203 implicit rejection).
+/// The `c' == c` comparison runs in constant time (no early exit, no data-dependent branching).
 pub fn mlkem768_decapsulate(sk : BytesView, ct : BytesView) -> Bytes {
   guard sk.length() == 2400 && ct.length() == 1088 else {
-    // 长度非法时也走同一条"伪随机输出"路径，避免调用方能靠行为区分
+    // A bad length takes the same pseudorandom-output path, so a caller cannot tell the cases apart
     let fallback = @buffer.Buffer()
     fallback.write_bytesview(ct[:64])
     fallback.write_bytesview(sk[:64])
@@ -577,7 +577,7 @@ pub fn mlkem768_decapsulate(sk : BytesView, ct : BytesView) -> Bytes {
   if mlkem_bytes_eq(ct2[:], ct) {
     return key.to_owned()
   }
-  // 隐式拒绝：K = SHAKE256(z ‖ c)
+  // Implicit rejection: K = SHAKE256(z || c)
   let rej = @buffer.Buffer()
   rej.write_bytesview(z)
   rej.write_bytesview(ct)
@@ -585,11 +585,11 @@ pub fn mlkem768_decapsulate(sk : BytesView, ct : BytesView) -> Bytes {
 }
 
 ///|
-/// 混合 KEM 组合器（PQ-03）：两路共享密钥 + 域标签 → 32 字节会话密钥。
+/// Hybrid KEM combiner (PQ-03): two shared secrets plus a domain label produce a 32-byte session key.
 ///
 /// K = HKDF-SHA256(ikm = ss_pq ‖ ss_cl, salt = "", info = label, 32)
-/// 两路都参与 ikm，任一路被破不会暴露 K（除非 HKDF 本身被破）；label 做域分离，
-/// 必须由规范写死（例：`b"moonseal-v1||0x04||hybrid"`），实现方不得自行拼。
+/// Both secrets feed ikm, so breaking either one alone does not expose K (unless HKDF itself breaks); the label separates domains and
+/// must be pinned by the specification (for example `b"moonseal-v1||0x04||hybrid"`); implementations must not invent their own.
 pub fn hybrid_kem_combine(
   ss_pq : BytesView,
   ss_cl : BytesView,

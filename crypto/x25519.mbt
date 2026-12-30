@@ -13,18 +13,18 @@
 // limitations under the License.
 
 //
-// X25519（RFC 7748，Curve25519 的 Montgomery 阶梯）——纯 MoonBit，无 FFI。
+// X25519 (RFC 7748, the Montgomery ladder over Curve25519) - pure MoonBit, no FFI.
 //
-// 素域实现：把元素拆成 16 个 16-bit limb（值 = Σ limb[i]·2^(16i)），乘法走
-// schoolbook + Int64 累加（16 项 × 2^32 远低于 2^63），再靠 2^255 ≡ 19 折叠加取模。
-// 没用 5×51 limb 是因为那需要 128-bit 中间积，而 MoonBit 目前只有 64-bit 整型。
-// 性能不是本库的目标（正确性优先），阶梯 255 轮全跑在本机是毫秒级。
+// Prime-field arithmetic: an element is 16 16-bit limbs (value = sum of limb[i]*2^(16i)); multiplication is
+// a schoolbook product accumulated in Int64 (16 terms of 2^32 stay far below 2^63), then folded with 2^255 = 19 and reduced.
+// The common 5x51 limb layout is not used because it needs 128-bit intermediate products and MoonBit only has 64-bit integers today.
+// Performance is not the goal of this package (correctness comes first); a full 255-step ladder runs in milliseconds here.
 
 ///|
 const MASK16 : Int64 = 0xFFFFL
 
 ///|
-/// 内部表示：17 个 limb，前 16 个是数值，第 17 个是进位溢出槽。
+/// Internal representation: 17 limbs, the first 16 carry the value and the 17th absorbs carry overflow.
 fn fe_zero() -> Array[Int64] {
   Array::make(17, 0L)
 }
@@ -37,7 +37,7 @@ fn fe_one() -> Array[Int64] {
 }
 
 ///|
-/// 32 字节小端 → limb。`mask_top` 用于 u 坐标（RFC 7748 要求清掉最高位）。
+/// 32 little-endian bytes to limbs. `mask_top` applies to the u coordinate (RFC 7748 requires clearing the top bit).
 fn fe_from_bytes(b : BytesView, mask_top : Bool) -> Array[Int64] {
   let r = fe_zero()
   for i in 0..<16 {
@@ -52,7 +52,7 @@ fn fe_from_bytes(b : BytesView, mask_top : Bool) -> Array[Int64] {
 }
 
 ///|
-/// limb → 32 字节小端。调用前必须已 `fe_canonical`。
+/// Limbs to 32 little-endian bytes. The value must already be `fe_canonical`.
 fn fe_to_bytes(v : Array[Int64]) -> Bytes {
   let out = @buffer.Buffer()
   for i in 0..<16 {
@@ -63,7 +63,7 @@ fn fe_to_bytes(v : Array[Int64]) -> Bytes {
 }
 
 ///|
-/// 进位归一：limb 收进 16 bit，溢出到 limb16；再按 2^256 ≡ 38 折回低位。
+/// Carry normalisation: each limb is clamped to 16 bits, overflow lands in limb16, then it is folded back with 2^256 = 38.
 fn fe_carry(v : Array[Int64]) -> Unit {
   for i in 0..<16 {
     let c = v[i] >> 16
@@ -76,7 +76,7 @@ fn fe_carry(v : Array[Int64]) -> Unit {
 }
 
 ///|
-/// p = 2^255 - 19 的 limb 形式。
+/// Limb form of p = 2^255 - 19.
 fn fe_p() -> Array[Int64] {
   let p = Array::make(16, MASK16)
   p[0] = 0xFFEDL
@@ -102,7 +102,7 @@ fn fe_ge_p(v : Array[Int64]) -> Bool {
 }
 
 ///|
-/// v -= p（带借位），调用前保证 v >= p。
+/// v -= p with borrow; the caller guarantees v >= p.
 fn fe_sub_p(v : Array[Int64]) -> Unit {
   let p = fe_p()
   let mut borrow = 0L
@@ -119,7 +119,7 @@ fn fe_sub_p(v : Array[Int64]) -> Unit {
 }
 
 ///|
-/// 归一 + 折叠 + 取模，结果唯一且 < p。
+/// Normalise, fold and reduce; the result is unique and below p.
 fn fe_canonical(v : Array[Int64]) -> Unit {
   for _ in 0..<3 {
     fe_carry(v)
@@ -142,7 +142,7 @@ fn fe_add(a : Array[Int64], b : Array[Int64]) -> Array[Int64] {
 }
 
 ///|
-/// a - b mod p（先加 2p 保证非负）。
+/// a - b mod p (add 2p first so it stays non-negative).
 fn fe_sub(a : Array[Int64], b : Array[Int64]) -> Array[Int64] {
   let p = fe_p()
   let r = fe_zero()
@@ -164,7 +164,7 @@ fn fe_mul(a : Array[Int64], b : Array[Int64]) -> Array[Int64] {
       }
     }
   }
-  // 折叠：2^256 ≡ 38，故 acc[k] (k>=16) 折到 k-16 位并乘 38
+  // Folding: 2^256 = 38, so acc[k] (k>=16) moves to position k-16 scaled by 38
   let r = fe_zero()
   for i in 0..<16 {
     r[i] = acc[i]
@@ -182,7 +182,7 @@ fn fe_sq(a : Array[Int64]) -> Array[Int64] {
 }
 
 ///|
-/// 常量时间交换（`swap` 取 0/1）。
+/// Constant-time swap (`swap` is 0 or 1).
 fn fe_cswap(a : Array[Int64], b : Array[Int64], swap : Int32) -> Unit {
   let mask = 0L - swap.to_int64()
   for i in 0..<17 {
@@ -193,9 +193,9 @@ fn fe_cswap(a : Array[Int64], b : Array[Int64], swap : Int32) -> Unit {
 }
 
 ///|
-/// 求逆：a^(p-2)，平方-乘法固定窗口（逐位），255 轮。
+/// Inversion as a^(p-2) with a fixed square-and-multiply window, bit by bit, 255 rounds.
 fn fe_invert(a : Array[Int64]) -> Array[Int64] {
-  // p-2 = 2^255 - 21，其二进制：bit1=1? 直接按字节展开太脆，改用通用指数位表。
+  // p-2 = 2^255 - 21; instead of hard-coding its bit pattern, walk the exponent bit by bit.
   // e = 2^255 - 21
   let e = Array::make(32, 0)
   // 2^255 - 21 = 0x7FFF...FFEB
@@ -227,7 +227,7 @@ fn fe_invert(a : Array[Int64]) -> Array[Int64] {
 }
 
 ///|
-/// X25519(scalar, u)：RFC 7748 §5 的 Montgomery 阶梯。
+/// X25519(scalar, u): the Montgomery ladder of RFC 7748 Section 5.
 pub fn x25519(scalar : BytesView, u : BytesView) -> Bytes {
   guard scalar.length() == 32 && u.length() == 32 else {
     return Bytes::make(0, b'\x00')
@@ -287,7 +287,7 @@ fn fe_from_small(x : Int64) -> Array[Int64] {
 }
 
 ///|
-/// X25519 基点版：`u = 9`，即公钥派生。
+/// X25519 against the base point (`u = 9`), i.e. public-key derivation.
 pub fn x25519_base(scalar : BytesView) -> Bytes {
   let u = FixedArray::make(32, b'\x00')
   u[0] = b'\x09'

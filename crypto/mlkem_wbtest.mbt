@@ -13,7 +13,6 @@
 // limitations under the License.
 
 // Vectors generated from the specification test vectors by an independent Python reference implementation; do not edit by hand.
-// 期望值来自 Python 参考实现（hashlib / cryptography），见向量文件的 meta。
 
 ///|
 test "mlkem768_keygen_matches_python_seed0" {
@@ -187,7 +186,7 @@ test "mlkem768_encaps_accepted_by_python_seed0" {
     b"\x14\xdb\x50\x11\x31\x44\x80\x20\xa1\x8e\xe4\x68\x6f\x94\xa7\x84" +
     b"\x5c\x9e\x97\x63\xca\x6a\x9b\xe0\x8b\x7c\xb2\x84\x28\xc3\xff\xfc" +
     b"\x77\xb7\xbf\x1d\x13\x5f\x50\xe1\x7b\x12\x6c\xe2\xc0\xb6\x9e\xf3"
-  // 确定性封装：m 固定，避免依赖平台熵（wasm-gc 上没有熵）
+  // Deterministic encapsulation: m is fixed so the test does not depend on platform entropy (wasm-gc has none)
   let m = shake256(b"moonseal-mbt-m", 32)
   let (ss, ct) = mlkem768_encapsulate_deterministic(ek[:], m[:])
   assert_true(ss.length() == 32)
@@ -278,7 +277,7 @@ test "mlkem768_implicit_rejection_seed0" {
     bad_ct[i] = ct[i]
   }
   bad_ct[0] = (bad_ct[0].to_int() ^ 1).to_byte()
-  // 篡改 ct 不得抛错，只能得到另一把 32B 密钥（FIPS 203 隐式拒绝）
+  // A tampered ct must not raise and may only yield a different 32-byte key (FIPS 203 implicit rejection)
   let bad = mlkem768_decapsulate(dk[:], Bytes::from_array(bad_ct)[:])
   assert_true(bad.length() == 32)
   assert_true(bytes_to_hex_string(bad[:]) != bytes_to_hex_string(good[:]))
@@ -456,7 +455,7 @@ test "mlkem768_encaps_accepted_by_python_seed1" {
     b"\x17\xea\x79\x4f\x09\xdb\x05\x75\x30\x15\xee\x6a\x35\x6d\xe5\x82" +
     b"\xf1\x1c\x7d\xf7\x9b\xaa\x1e\xa2\xf2\x16\xcd\x1a\xb7\xf5\x45\xb2" +
     b"\xbe\x01\xbb\xfc\xf1\x18\xc6\x7c\x94\xcc\x9d\x76\xa1\x14\x20\x6f"
-  // 确定性封装：m 固定，避免依赖平台熵（wasm-gc 上没有熵）
+  // Deterministic encapsulation: m is fixed so the test does not depend on platform entropy (wasm-gc has none)
   let m = shake256(b"moonseal-mbt-m", 32)
   let (ss, ct) = mlkem768_encapsulate_deterministic(ek[:], m[:])
   assert_true(ss.length() == 32)
@@ -547,7 +546,7 @@ test "mlkem768_implicit_rejection_seed1" {
     bad_ct[i] = ct[i]
   }
   bad_ct[0] = (bad_ct[0].to_int() ^ 1).to_byte()
-  // 篡改 ct 不得抛错，只能得到另一把 32B 密钥（FIPS 203 隐式拒绝）
+  // A tampered ct must not raise and may only yield a different 32-byte key (FIPS 203 implicit rejection)
   let bad = mlkem768_decapsulate(dk[:], Bytes::from_array(bad_ct)[:])
   assert_true(bad.length() == 32)
   assert_true(bytes_to_hex_string(bad[:]) != bytes_to_hex_string(good[:]))
@@ -725,7 +724,7 @@ test "mlkem768_encaps_accepted_by_python_seed2" {
     b"\xbf\xe1\x78\x9e\x9e\x3a\x92\x17\x55\xca\x77\x6a\x5b\xcb\x34\xa4" +
     b"\xcb\x3f\x49\x5a\x8d\x08\x6a\xe4\x26\x15\x35\x11\xe9\x3a\x7a\x24" +
     b"\x58\x4f\x3d\x64\xf1\xa7\x20\xd6\x24\x5f\x27\x06\xd8\x17\xc3\xdc"
-  // 确定性封装：m 固定，避免依赖平台熵（wasm-gc 上没有熵）
+  // Deterministic encapsulation: m is fixed so the test does not depend on platform entropy (wasm-gc has none)
   let m = shake256(b"moonseal-mbt-m", 32)
   let (ss, ct) = mlkem768_encapsulate_deterministic(ek[:], m[:])
   assert_true(ss.length() == 32)
@@ -816,7 +815,7 @@ test "mlkem768_implicit_rejection_seed2" {
     bad_ct[i] = ct[i]
   }
   bad_ct[0] = (bad_ct[0].to_int() ^ 1).to_byte()
-  // 篡改 ct 不得抛错，只能得到另一把 32B 密钥（FIPS 203 隐式拒绝）
+  // A tampered ct must not raise and may only yield a different 32-byte key (FIPS 203 implicit rejection)
   let bad = mlkem768_decapsulate(dk[:], Bytes::from_array(bad_ct)[:])
   assert_true(bad.length() == 32)
   assert_true(bytes_to_hex_string(bad[:]) != bytes_to_hex_string(good[:]))
@@ -838,7 +837,7 @@ test "mlkem768_entropy_keygen" {
   let (ek, dk) = mlkem768_keygen()
   assert_true(ek.length() == 1184)
   assert_true(dk.length() == 2400)
-  // 两次生成必须不同（熵确实在起作用）
+  // Two generations must differ (the entropy source really is in play)
   let (ek2, _) = mlkem768_keygen()
   assert_true(bytes_to_hex_string(ek[:]) != bytes_to_hex_string(ek2[:]))
 }
