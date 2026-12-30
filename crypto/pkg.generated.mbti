@@ -25,6 +25,8 @@ pub fn[Data : ByteSource] chacha20(FixedArray[UInt32], UInt32, Data, nonce? : UI
 #deprecated
 pub fn[Data : ByteSource] chacha8(FixedArray[UInt32], UInt32, Data, nonce? : UInt32) -> FixedArray[Byte] raise
 
+pub fn ct_select(Bool, BytesView, BytesView) -> Bytes raise CryptoError
+
 pub fn[T : CryptoHasher] hkdf(T, BytesView, BytesView, BytesView, Int32) -> Bytes raise CryptoError
 
 pub fn[T : CryptoHasher] hkdf_expand(T, BytesView, BytesView, Int32) -> Bytes raise CryptoError
@@ -34,6 +36,8 @@ pub fn[T : CryptoHasher] hkdf_extract(T, BytesView, BytesView) -> Bytes
 pub fn[H : CryptoHasher] hmac(H, BytesView, BytesView) -> FixedArray[Byte]
 
 pub fn hybrid_kem_combine(BytesView, BytesView, BytesView) -> Bytes raise CryptoError
+
+pub fn is_zeroized(BytesView) -> Bool
 
 pub fn[Data : ByteSource] md4(Data) -> FixedArray[Byte]
 
@@ -99,6 +103,8 @@ pub fn x25519(BytesView, BytesView) -> Bytes
 
 pub fn x25519_base(BytesView) -> Bytes
 
+pub fn zeroize(Bytes) -> Unit
+
 // Errors
 pub suberror ChaChaError {
   CounterExhausted
@@ -107,6 +113,7 @@ pub suberror ChaChaError {
 
 pub suberror CryptoError {
   InvalidCrypto(msg~ : String)
+  DecryptFailed
 }
 
 pub suberror MlKemError {

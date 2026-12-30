@@ -229,8 +229,9 @@ pub fn aes_gcm_encrypt(
 
 ///|
 /// Decrypts with AES-GCM and verifies the tag in constant time. Raises
-/// `InvalidCrypto(msg="AES-GCM authentication failed")` when the tag does not
-/// match; no plaintext is returned in that case.
+/// `DecryptFailed` when the tag does not match, without revealing which input
+/// was tampered with; no plaintext is returned in that case. Malformed
+/// arguments (wrong key, nonce or tag size) raise `InvalidCrypto` instead.
 pub fn aes_gcm_decrypt(
   key : BytesView,
   nonce : BytesView,
@@ -247,7 +248,7 @@ pub fn aes_gcm_decrypt(
   let (schedule, h) = gcm_setup(key)
   let expected = gcm_tag(schedule, h, gcm_j0(nonce), aad, ciphertext)
   guard constant_time_equal(expected[:], tag) else {
-    raise InvalidCrypto(msg="AES-GCM authentication failed")
+    raise DecryptFailed
   }
   gcm_ctr_apply(schedule, nonce, 2UL, ciphertext)
 }
