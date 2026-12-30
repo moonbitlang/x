@@ -27,8 +27,8 @@ fn gcm_failure_kind(
     )
     "decrypted"
   } catch {
-    @crypto.DecryptFailed => "decrypt_failed"
-    @crypto.InvalidCrypto(_) => "invalid"
+    DecryptFailed => "decrypt_failed"
+    InvalidCrypto(_) => "invalid"
   }
 }
 
@@ -72,7 +72,7 @@ test "decrypt_failed_carries_no_payload" {
     )
     false
   } catch {
-    @crypto.DecryptFailed => true
+    DecryptFailed => true
     _ => false
   }
   assert_true(raised)
