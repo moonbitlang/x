@@ -11,6 +11,7 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+
 //
 // Vectors: NIST SP 800-38D / McGrew-Viega GCM spec (96-bit IV cases) and
 // RFC 5869 test cases 1-3. Expected values were cross-checked against

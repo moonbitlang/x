@@ -11,6 +11,7 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+
 //
 // SHA-3 / SHAKE (FIPS 202) — 纯 MoonBit，无 FFI。
 // 这是 ML-KEM（FIPS 203）的前置依赖：G=SHA3-512、H=SHA3-256、J/PRF=SHAKE256、XOF=SHAKE128。

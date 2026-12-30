@@ -11,6 +11,7 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+
 //
 // Entropy is available on native (OS CSPRNG), wasm (WASI random_get) and js
 // (crypto.getRandomValues). The wasm-gc backend has no host entropy call at
@@ -56,7 +57,7 @@ test "random_bytes_spread_across_bytes" {
   for _ in 0..<512 {
     let b = @crypto.random_bytes(1)
     let v = b[0].to_int()
-    if not(seen[v]) {
+    if !seen[v] {
       seen[v] = true
       distinct = distinct + 1
     }

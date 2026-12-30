@@ -11,6 +11,7 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+
 // Vectors generated from the specification test vectors by an independent Python reference implementation; do not edit by hand.
 // 期望值来自 Python 参考实现（hashlib / cryptography），见向量文件的 meta。
 
