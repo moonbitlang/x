@@ -45,6 +45,16 @@ pub fn md4_from_iter(Iter[Byte]) -> FixedArray[Byte]
 
 pub fn[Data : ByteSource] md5(Data) -> FixedArray[Byte]
 
+pub fn mlkem1024_decapsulate(BytesView, BytesView) -> Bytes
+
+pub fn mlkem1024_encapsulate(BytesView) -> (Bytes, Bytes) raise MlKemError
+
+pub fn mlkem1024_encapsulate_deterministic(BytesView, BytesView) -> (Bytes, Bytes)
+
+pub fn mlkem1024_keygen() -> (Bytes, Bytes) raise MlKemError
+
+pub fn mlkem1024_keygen_from_seed(BytesView) -> (Bytes, Bytes)
+
 pub fn mlkem768_decapsulate(BytesView, BytesView) -> Bytes
 
 pub fn mlkem768_encapsulate(BytesView) -> (Bytes, Bytes) raise MlKemError
@@ -54,6 +64,8 @@ pub fn mlkem768_encapsulate_deterministic(BytesView, BytesView) -> (Bytes, Bytes
 pub fn mlkem768_keygen() -> (Bytes, Bytes) raise MlKemError
 
 pub fn mlkem768_keygen_from_seed(BytesView) -> (Bytes, Bytes)
+
+pub fn moonseal_hybrid_label() -> Bytes
 
 pub fn random_bytes(Int32) -> Bytes raise CryptoError
 
