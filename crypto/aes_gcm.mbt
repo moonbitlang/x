@@ -247,9 +247,7 @@ pub fn aes_gcm_decrypt(
   }
   let (schedule, h) = gcm_setup(key)
   let expected = gcm_tag(schedule, h, gcm_j0(nonce), aad, ciphertext)
-  guard constant_time_equal(expected[:], tag) else {
-    raise DecryptFailed
-  }
+  guard constant_time_equal(expected[:], tag) else { raise DecryptFailed }
   gcm_ctr_apply(schedule, nonce, 2UL, ciphertext)
 }
 

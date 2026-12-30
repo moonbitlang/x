@@ -16,10 +16,7 @@
 /// Distinguishes the two failure modes a caller of `aes_gcm_decrypt` can see:
 /// `DecryptFailed` for an authentication failure, `InvalidCrypto` for a
 /// malformed argument.
-fn gcm_failure_kind(
-  ciphertext : BytesView,
-  tag : BytesView,
-) -> String {
+fn gcm_failure_kind(ciphertext : BytesView, tag : BytesView) -> String {
   try {
     let _ = @crypto.aes_gcm_decrypt(
       b"\xfe\xff\xe9\x92\x86\x65\x73\x1c\x6d\x6a\x8f\x94\x67\x30\x83\x08", b"\xca\xfe\xba\xbe\xfa\xce\xdb\xad\xde\xca\xf8\x88",

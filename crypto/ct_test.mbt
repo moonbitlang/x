@@ -49,7 +49,8 @@ test "ct_select_matches_plain_branch" {
     }
     let cond = round % 3 == 0
     let got = @crypto.ct_select(
-      cond, left.unsafe_reinterpret_as_bytes()[:],
+      cond,
+      left.unsafe_reinterpret_as_bytes()[:],
       right.unsafe_reinterpret_as_bytes()[:],
     )
     let want = if cond {

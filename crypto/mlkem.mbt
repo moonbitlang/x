@@ -39,13 +39,13 @@ priv struct MlKemParams {
 ///|
 /// FIPS 203 Table 2: ML-KEM-768.
 fn mlkem768_params() -> MlKemParams {
-  { k: 3, eta1: 2, eta2: 2, du: 10, dv: 4 }
+  { k: 3, eta1: 2, eta2: 2, du: 10, dv: 4, }
 }
 
 ///|
 /// FIPS 203 Table 2: ML-KEM-1024.
 fn mlkem1024_params() -> MlKemParams {
-  { k: 4, eta1: 2, eta2: 2, du: 11, dv: 5 }
+  { k: 4, eta1: 2, eta2: 2, du: 11, dv: 5, }
 }
 
 ///|
@@ -53,19 +53,19 @@ const MLKEM_POLY_BYTES : Int32 = 384
 
 ///|
 /// ek = k * 384 + 32 (t-hat || rho).
-fn mlkem_pk_len(p : MlKemParams) -> Int {
+fn mlkem_pk_len(p : MlKemParams) -> Int32 {
   (p.k * MLKEM_POLY_BYTES + 32).to_int()
 }
 
 ///|
 /// dk = dk_pke (k * 384) || ek || H(ek) (32) || z (32).
-fn mlkem_sk_len(p : MlKemParams) -> Int {
+fn mlkem_sk_len(p : MlKemParams) -> Int32 {
   (p.k * MLKEM_POLY_BYTES).to_int() + mlkem_pk_len(p) + 64
 }
 
 ///|
 /// ct = u (k polys of du bits) || v (one poly of dv bits).
-fn mlkem_ct_len(p : MlKemParams) -> Int {
+fn mlkem_ct_len(p : MlKemParams) -> Int32 {
   (p.k * 32 * p.du + 32 * p.dv).to_int()
 }
 
@@ -363,7 +363,10 @@ fn mlkem_prf(sigma : BytesView, n : Int32, out_len : Int32) -> Bytes {
 
 ///|
 /// Sample the whole matrix A in the normal domain: A[i][j] = NTT^{-1}(SampleNTT(rho, j, i)).
-fn mlkem_expand_matrix(p : MlKemParams, rho : BytesView) -> Array[Array[Array[Int32]]] {
+fn mlkem_expand_matrix(
+  p : MlKemParams,
+  rho : BytesView,
+) -> Array[Array[Array[Int32]]] {
   let rows : Array[Array[Array[Int32]]] = []
   for i in 0..<p.k {
     let row : Array[Array[Int32]] = []
@@ -433,17 +436,9 @@ fn mlkem_kpke_encrypt(
   }
   let e1 : Array[Array[Int32]] = []
   for i in 0..<p.k {
-    e1.push(
-      mlkem_cbd(
-        mlkem_prf(r, p.k + i, (64 * p.eta2).to_int())[:],
-        p.eta2,
-      ),
-    )
+    e1.push(mlkem_cbd(mlkem_prf(r, p.k + i, (64 * p.eta2).to_int())[:], p.eta2))
   }
-  let e2 = mlkem_cbd(
-    mlkem_prf(r, 2 * p.k, (64 * p.eta2).to_int())[:],
-    p.eta2,
-  )
+  let e2 = mlkem_cbd(mlkem_prf(r, 2 * p.k, (64 * p.eta2).to_int())[:], p.eta2)
   // u = Aᵀ·y + e1
   let u : Array[Bytes] = []
   for i in 0..<p.k {
@@ -465,7 +460,11 @@ fn mlkem_kpke_encrypt(
 
 ///|
 /// K-PKE decryption (FIPS 203 Alg. 15); returns a 32-byte message.
-fn mlkem_kpke_decrypt(p : MlKemParams, dk_pke : BytesView, ct : BytesView) -> Bytes {
+fn mlkem_kpke_decrypt(
+  p : MlKemParams,
+  dk_pke : BytesView,
+  ct : BytesView,
+) -> Bytes {
   let s : Array[Array[Int32]] = []
   for i in 0..<p.k {
     let p_off = (i * MLKEM_POLY_BYTES).to_int()
@@ -518,10 +517,7 @@ fn mlkem_keygen_from_seed(p : MlKemParams, seed : BytesView) -> (Bytes, Bytes) {
   for i in 0..<p.k {
     s.push(mlkem_cbd(mlkem_prf(sigma[:], i, (64 * p.eta1).to_int())[:], p.eta1))
     e.push(
-      mlkem_cbd(
-        mlkem_prf(sigma[:], p.k + i, (64 * p.eta1).to_int())[:],
-        p.eta1,
-      ),
+      mlkem_cbd(mlkem_prf(sigma[:], p.k + i, (64 * p.eta1).to_int())[:], p.eta1),
     )
   }
   let sk_parts : Array[Bytes] = []
@@ -553,7 +549,6 @@ pub fn mlkem768_keygen_from_seed(seed : BytesView) -> (Bytes, Bytes) {
 pub fn mlkem1024_keygen_from_seed(seed : BytesView) -> (Bytes, Bytes) {
   mlkem_keygen_from_seed(mlkem1024_params(), seed)
 }
-
 
 ///|
 fn mlkem_ntt_copy(p : Array[Int32]) -> Array[Int32] {
