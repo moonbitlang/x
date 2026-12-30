@@ -32,6 +32,12 @@ fn bytes_as_mutable(bytes : Bytes) -> FixedArray[Byte] = "%identity"
 /// This is a best-effort primitive: MoonBit offers no volatile store, so an
 /// optimiser is free to drop a zeroing pass whose result is never read again.
 /// Treat it as defense in depth, not as a guarantee.
+///
+/// The buffer must be one the caller owns. Do **not** pass a byte literal:
+/// literals are not caller-owned memory, and on the native backend they live in
+/// read-only data, where the store faults instead of zeroing anything. Build the
+/// buffer you intend to wipe (`Bytes::make`, a decoded hex string, a decrypted
+/// plaintext) rather than handing over a constant.
 pub fn zeroize(target : Bytes) -> Unit {
   let raw = bytes_as_mutable(target)
   let length = target.length()

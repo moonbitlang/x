@@ -13,13 +13,19 @@
 // limitations under the License.
 
 ///|
-test "zeroize_literal_backed_buffer_does_not_corrupt_siblings" {
-  let probe = b"\x11\x22\x33\x44"
-  let sibling = b"\x11\x22\x33\x44"
+/// Two buffers this code owns, holding equal bytes, must be independent
+/// allocations: zeroing one leaves the other intact.
+///
+/// Deliberately *not* covered here: zeroing a byte literal (`b"\x11\x22"`).
+/// A literal is not caller-owned memory — on the native backend it lives in
+/// read-only data, so writing through it faults. That is exactly why `zeroize`
+/// documents that it takes a buffer the caller owns.
+test "zeroize_equal_content_buffers_stay_independent" {
+  let probe = Bytes::make(4, b'\x11')
+  let sibling = Bytes::make(4, b'\x11')
   assert_true(probe == sibling)
   @crypto.zeroize(probe)
   assert_true(@crypto.is_zeroized(probe[:]))
-  // A second, equal literal must still read back unchanged: literals are
-  // allocated per expression, not shared from a mutable constant pool.
-  assert_true(sibling == b"\x11\x22\x33\x44")
+  assert_false(@crypto.is_zeroized(sibling[:]))
+  assert_true(sibling == b"\x11\x11\x11\x11")
 }

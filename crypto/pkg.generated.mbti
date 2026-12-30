@@ -65,8 +65,6 @@ pub fn mlkem768_keygen() -> (Bytes, Bytes) raise MlKemError
 
 pub fn mlkem768_keygen_from_seed(BytesView) -> (Bytes, Bytes)
 
-pub fn moonseal_hybrid_label() -> Bytes
-
 pub fn random_bytes(Int32) -> Bytes raise CryptoError
 
 pub fn random_gcm_nonce() -> Bytes raise CryptoError
