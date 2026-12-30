@@ -1,4 +1,17 @@
-// 由 experiments/gen_pq_tests.py 从 pq-vectors.json 生成，勿手改。
+// Copyright 2025 International Digital Economy Academy
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+// Vectors generated from the specification test vectors by an independent Python reference implementation; do not edit by hand.
 // 期望值来自 Python 参考实现（hashlib / cryptography），见向量文件的 meta。
 
 ///|
