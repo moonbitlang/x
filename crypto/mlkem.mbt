@@ -22,9 +22,6 @@
 //  - 跨实现证据：与本机 `cryptography` 51.0.1 的 MLKEM768 互解（见 mlkem_wbtest.mbt）。
 
 ///|
-const MLKEM_Q : Int = 3329
-
-///|
 const MLKEM_K : Int = 3
 
 ///|

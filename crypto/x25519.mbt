@@ -229,7 +229,7 @@ fn fe_invert(a : Array[Int64]) -> Array[Int64] {
 /// X25519(scalar, u)：RFC 7748 §5 的 Montgomery 阶梯。
 pub fn x25519(scalar : BytesView, u : BytesView) -> Bytes {
   guard scalar.length() == 32 && u.length() == 32 else {
-    return Bytes::new(0)
+    return Bytes::make(0, b'\x00')
   }
   let k = FixedArray::make(32, b'\x00')
   for i in 0..<32 {

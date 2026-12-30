@@ -81,8 +81,8 @@ test "random_gcm_nonce_fits_gcm" {
   let key = b"\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f"
   let nonce = @crypto.random_gcm_nonce()
   assert_true(nonce.length() == 12)
-  let sealed = @crypto.aes_gcm_encrypt(key, nonce, b"moonseal", b"header")
-  let pt = @crypto.aes_gcm_decrypt(key, nonce, sealed.ciphertext, sealed.tag, b"header")
+  let enc = @crypto.aes_gcm_encrypt(key, nonce, b"moonseal", b"header")
+  let pt = @crypto.aes_gcm_decrypt(key, nonce, enc.ciphertext, enc.tag, b"header")
   assert_true(@crypto.bytes_to_hex_string(pt[:]) == @crypto.bytes_to_hex_string(b"moonseal"[:]))
 }
 

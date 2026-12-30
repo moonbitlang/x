@@ -18,14 +18,14 @@
 
 ///|
 test "gcm_tc1_encrypt" {
-  let sealed = @crypto.aes_gcm_encrypt(
+  let enc = @crypto.aes_gcm_encrypt(
     b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
     b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
     b"",
     b"",
   )
-  assert_true(@crypto.bytes_to_hex_string(sealed.ciphertext[:]) == "")
-  assert_true(@crypto.bytes_to_hex_string(sealed.tag[:]) == "58e2fccefa7e3061367f1d57a4e7455a")
+  assert_true(@crypto.bytes_to_hex_string(enc.ciphertext[:]) == "")
+  assert_true(@crypto.bytes_to_hex_string(enc.tag[:]) == "58e2fccefa7e3061367f1d57a4e7455a")
 }
 
 ///|
@@ -42,14 +42,14 @@ test "gcm_tc1_decrypt_roundtrip" {
 
 ///|
 test "gcm_tc2_encrypt" {
-  let sealed = @crypto.aes_gcm_encrypt(
+  let enc = @crypto.aes_gcm_encrypt(
     b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
     b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
     b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
     b"",
   )
-  assert_true(@crypto.bytes_to_hex_string(sealed.ciphertext[:]) == "0388dace60b6a392f328c2b971b2fe78")
-  assert_true(@crypto.bytes_to_hex_string(sealed.tag[:]) == "ab6e47d42cec13bdf53a67b21257bddf")
+  assert_true(@crypto.bytes_to_hex_string(enc.ciphertext[:]) == "0388dace60b6a392f328c2b971b2fe78")
+  assert_true(@crypto.bytes_to_hex_string(enc.tag[:]) == "ab6e47d42cec13bdf53a67b21257bddf")
 }
 
 ///|
@@ -66,14 +66,14 @@ test "gcm_tc2_decrypt_roundtrip" {
 
 ///|
 test "gcm_tc3_encrypt" {
-  let sealed = @crypto.aes_gcm_encrypt(
+  let enc = @crypto.aes_gcm_encrypt(
     b"\xfe\xff\xe9\x92\x86\x65\x73\x1c\x6d\x6a\x8f\x94\x67\x30\x83\x08",
     b"\xca\xfe\xba\xbe\xfa\xce\xdb\xad\xde\xca\xf8\x88",
     b"\xd9\x31\x32\x25\xf8\x84\x06\xe5\xa5\x59\x09\xc5\xaf\xf5\x26\x9a\x86\xa7\xa9\x53\x15\x34\xf7\xda\x2e\x4c\x30\x3d\x8a\x31\x8a\x72\x1c\x3c\x0c\x95\x95\x68\x09\x53\x2f\xcf\x0e\x24\x49\xa6\xb5\x25\xb1\x6a\xed\xf5\xaa\x0d\xe6\x57\xba\x63\x7b\x39",
     b"",
   )
-  assert_true(@crypto.bytes_to_hex_string(sealed.ciphertext[:]) == "42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091")
-  assert_true(@crypto.bytes_to_hex_string(sealed.tag[:]) == "cc15abcc191161501aabab46b8fbac85")
+  assert_true(@crypto.bytes_to_hex_string(enc.ciphertext[:]) == "42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091")
+  assert_true(@crypto.bytes_to_hex_string(enc.tag[:]) == "cc15abcc191161501aabab46b8fbac85")
 }
 
 ///|
@@ -90,14 +90,14 @@ test "gcm_tc3_decrypt_roundtrip" {
 
 ///|
 test "gcm_tc4_encrypt" {
-  let sealed = @crypto.aes_gcm_encrypt(
+  let enc = @crypto.aes_gcm_encrypt(
     b"\xfe\xff\xe9\x92\x86\x65\x73\x1c\x6d\x6a\x8f\x94\x67\x30\x83\x08",
     b"\xca\xfe\xba\xbe\xfa\xce\xdb\xad\xde\xca\xf8\x88",
     b"\xd9\x31\x32\x25\xf8\x84\x06\xe5\xa5\x59\x09\xc5\xaf\xf5\x26\x9a\x86\xa7\xa9\x53\x15\x34\xf7\xda\x2e\x4c\x30\x3d\x8a\x31\x8a\x72\x1c\x3c\x0c\x95\x95\x68\x09\x53\x2f\xcf\x0e\x24\x49\xa6\xb5\x25\xb1\x6a\xed\xf5\xaa\x0d\xe6\x57\xba\x63\x7b\x39",
     b"\xfe\xed\xfa\xce\xde\xad\xbe\xef\xfe\xed\xfa\xce\xde\xad\xbe\xef\xab\xad\xda\xd2",
   )
-  assert_true(@crypto.bytes_to_hex_string(sealed.ciphertext[:]) == "42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091")
-  assert_true(@crypto.bytes_to_hex_string(sealed.tag[:]) == "5bc94fbc3221a5db94fae95ae7121a47")
+  assert_true(@crypto.bytes_to_hex_string(enc.ciphertext[:]) == "42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091")
+  assert_true(@crypto.bytes_to_hex_string(enc.tag[:]) == "5bc94fbc3221a5db94fae95ae7121a47")
 }
 
 ///|
