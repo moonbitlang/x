@@ -33,7 +33,9 @@ test "random_bytes_differ_between_calls" {
   // the source is not drawing fresh entropy.
   let a = @crypto.random_bytes(32)
   let b = @crypto.random_bytes(32)
-  assert_true(@crypto.bytes_to_hex_string(a[:]) != @crypto.bytes_to_hex_string(b[:]))
+  assert_true(
+    @crypto.bytes_to_hex_string(a[:]) != @crypto.bytes_to_hex_string(b[:]),
+  )
 }
 
 ///|
@@ -83,8 +85,17 @@ test "random_gcm_nonce_fits_gcm" {
   let nonce = @crypto.random_gcm_nonce()
   assert_true(nonce.length() == 12)
   let enc = @crypto.aes_gcm_encrypt(key, nonce, b"moonseal", b"header")
-  let pt = @crypto.aes_gcm_decrypt(key, nonce, enc.ciphertext, enc.tag, b"header")
-  assert_true(@crypto.bytes_to_hex_string(pt[:]) == @crypto.bytes_to_hex_string(b"moonseal"[:]))
+  let pt = @crypto.aes_gcm_decrypt(
+    key,
+    nonce,
+    enc.ciphertext,
+    enc.tag,
+    b"header",
+  )
+  assert_true(
+    @crypto.bytes_to_hex_string(pt[:]) ==
+    @crypto.bytes_to_hex_string(b"moonseal"[:]),
+  )
 }
 
 ///|
@@ -92,7 +103,9 @@ test "random_gcm_nonce_fits_gcm" {
 test "random_gcm_nonce_is_fresh" {
   let a = @crypto.random_gcm_nonce()
   let b = @crypto.random_gcm_nonce()
-  assert_true(@crypto.bytes_to_hex_string(a[:]) != @crypto.bytes_to_hex_string(b[:]))
+  assert_true(
+    @crypto.bytes_to_hex_string(a[:]) != @crypto.bytes_to_hex_string(b[:]),
+  )
 }
 
 ///|

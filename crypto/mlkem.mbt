@@ -23,22 +23,22 @@
 //  - 跨实现证据：与本机 `cryptography` 51.0.1 的 MLKEM768 互解（见 mlkem_wbtest.mbt）。
 
 ///|
-const MLKEM_K : Int = 3
+const MLKEM_K : Int32 = 3
 
 ///|
-const MLKEM_ETA1 : Int = 2
+const MLKEM_ETA1 : Int32 = 2
 
 ///|
-const MLKEM_ETA2 : Int = 2
+const MLKEM_ETA2 : Int32 = 2
 
 ///|
-const MLKEM_DU : Int = 10
+const MLKEM_DU : Int32 = 10
 
 ///|
-const MLKEM_DV : Int = 4
+const MLKEM_DV : Int32 = 4
 
 ///|
-const MLKEM_POLY_BYTES : Int = 384
+const MLKEM_POLY_BYTES : Int32 = 384
 
 ///|
 pub suberror MlKemError {
@@ -47,7 +47,7 @@ pub suberror MlKemError {
 
 ///|
 /// 取模到 [0, q)。
-fn mlkem_mod_q(v : Int64) -> Int {
+fn mlkem_mod_q(v : Int64) -> Int32 {
   let m = v % 3329L
   if m < 0L {
     (m + 3329L).to_int()
@@ -57,12 +57,12 @@ fn mlkem_mod_q(v : Int64) -> Int {
 }
 
 ///|
-fn mlkem_mod_q_int(v : Int) -> Int {
+fn mlkem_mod_q_int(v : Int32) -> Int32 {
   mlkem_mod_q(v.to_int64())
 }
 
 ///|
-fn mlkem_pow_mod(base : Int, e : Int) -> Int {
+fn mlkem_pow_mod(base : Int32, e : Int32) -> Int32 {
   let mut result = 1L
   let mut b = mlkem_mod_q_int(base).to_int64()
   let mut k = e
@@ -77,7 +77,7 @@ fn mlkem_pow_mod(base : Int, e : Int) -> Int {
 }
 
 ///|
-fn mlkem_bitrev7(i : Int) -> Int {
+fn mlkem_bitrev7(i : Int32) -> Int32 {
   let mut r = 0
   for b in 0..<7 {
     if ((i >> b) & 1) == 1 {
@@ -89,7 +89,7 @@ fn mlkem_bitrev7(i : Int) -> Int {
 
 ///|
 /// ζ^i 表（i = 1..127），索引 0 不用。
-fn mlkem_zetas() -> Array[Int] {
+fn mlkem_zetas() -> Array[Int32] {
   let t = Array::make(128, 0)
   for i in 1..<128 {
     t[i] = mlkem_pow_mod(17, mlkem_bitrev7(i))
@@ -99,7 +99,7 @@ fn mlkem_zetas() -> Array[Int] {
 
 ///|
 /// FIPS 203 Alg 9：NTT。原地，输入输出系数都在 [0, q)。
-fn mlkem_ntt(f : Array[Int]) -> Unit {
+fn mlkem_ntt(f : Array[Int32]) -> Unit {
   let zetas = mlkem_zetas()
   let mut i = 1
   let mut len = 128
@@ -109,7 +109,7 @@ fn mlkem_ntt(f : Array[Int]) -> Unit {
       let zeta = zetas[i].to_int64()
       i = i + 1
       for j in start..<(start + len) {
-        let t = (zeta * f[j + len].to_int64()) % 3329L
+        let t = zeta * f[j + len].to_int64() % 3329L
         let tt = t.to_int()
         let x = f[j]
         f[j] = (x + tt) % 3329
@@ -123,7 +123,7 @@ fn mlkem_ntt(f : Array[Int]) -> Unit {
 
 ///|
 /// FIPS 203 Alg 10：NTT^{-1}。
-fn mlkem_intt(f : Array[Int]) -> Unit {
+fn mlkem_intt(f : Array[Int32]) -> Unit {
   let zetas = mlkem_zetas()
   let mut i = 127
   let mut len = 2
@@ -135,7 +135,7 @@ fn mlkem_intt(f : Array[Int]) -> Unit {
       for j in start..<(start + len) {
         let t = f[j]
         f[j] = (t + f[j + len]) % 3329
-        f[j + len] = ((zeta * ((f[j + len] - t + 3329) % 3329).to_int64()) % 3329L).to_int()
+        f[j + len] = (zeta * ((f[j + len] - t + 3329) % 3329).to_int64() % 3329L).to_int()
       }
       start = start + 2 * len
     }
@@ -147,12 +147,12 @@ fn mlkem_intt(f : Array[Int]) -> Unit {
 }
 
 ///|
-fn mlkem_poly_zero() -> Array[Int] {
+fn mlkem_poly_zero() -> Array[Int32] {
   Array::make(256, 0)
 }
 
 ///|
-fn mlkem_poly_add(a : Array[Int], b : Array[Int]) -> Array[Int] {
+fn mlkem_poly_add(a : Array[Int32], b : Array[Int32]) -> Array[Int32] {
   let r = mlkem_poly_zero()
   for i in 0..<256 {
     r[i] = (a[i] + b[i]) % 3329
@@ -161,7 +161,7 @@ fn mlkem_poly_add(a : Array[Int], b : Array[Int]) -> Array[Int] {
 }
 
 ///|
-fn mlkem_poly_sub(a : Array[Int], b : Array[Int]) -> Array[Int] {
+fn mlkem_poly_sub(a : Array[Int32], b : Array[Int32]) -> Array[Int32] {
   let r = mlkem_poly_zero()
   for i in 0..<256 {
     r[i] = (a[i] - b[i] + 3329) % 3329
@@ -171,7 +171,7 @@ fn mlkem_poly_sub(a : Array[Int], b : Array[Int]) -> Array[Int] {
 
 ///|
 /// 负循环卷积（mod x^256 + 1）：两个普通域多项式相乘。
-fn mlkem_poly_mul(a : Array[Int], b : Array[Int]) -> Array[Int] {
+fn mlkem_poly_mul(a : Array[Int32], b : Array[Int32]) -> Array[Int32] {
   let acc = Array::make(256, 0L)
   for i in 0..<256 {
     let ai = a[i]
@@ -196,7 +196,7 @@ fn mlkem_poly_mul(a : Array[Int], b : Array[Int]) -> Array[Int] {
 }
 
 ///|
-fn mlkem_poly_add_assign(a : Array[Int], b : Array[Int]) -> Unit {
+fn mlkem_poly_add_assign(a : Array[Int32], b : Array[Int32]) -> Unit {
   for i in 0..<256 {
     a[i] = (a[i] + b[i]) % 3329
   }
@@ -204,7 +204,7 @@ fn mlkem_poly_add_assign(a : Array[Int], b : Array[Int]) -> Unit {
 
 ///|
 /// 位打包：把 `coeffs` 每个系数按 `d` bit 小端拼接。
-fn mlkem_bit_enc(coeffs : Array[Int], d : Int) -> Bytes {
+fn mlkem_bit_enc(coeffs : Array[Int32], d : Int32) -> Bytes {
   let out = @buffer.Buffer()
   let mut acc = 0
   let mut nbits = 0
@@ -222,7 +222,7 @@ fn mlkem_bit_enc(coeffs : Array[Int], d : Int) -> Bytes {
 }
 
 ///|
-fn mlkem_bit_dec(data : BytesView, d : Int, count : Int) -> Array[Int] {
+fn mlkem_bit_dec(data : BytesView, d : Int32, count : Int32) -> Array[Int32] {
   let r = Array::make(count, 0)
   let mask = (1 << d) - 1
   let mut acc = 0
@@ -242,17 +242,17 @@ fn mlkem_bit_dec(data : BytesView, d : Int, count : Int) -> Array[Int] {
 }
 
 ///|
-fn mlkem_compress(x : Int, d : Int) -> Int {
+fn mlkem_compress(x : Int32, d : Int32) -> Int32 {
   (((x.to_int64() << d) + 1664L) / 3329L).to_int() & ((1 << d) - 1)
 }
 
 ///|
-fn mlkem_decompress(y : Int, d : Int) -> Int {
+fn mlkem_decompress(y : Int32, d : Int32) -> Int32 {
   ((y.to_int64() * 3329L + (1L << (d - 1))) >> d).to_int()
 }
 
 ///|
-fn mlkem_compress_poly(p : Array[Int], d : Int) -> Array[Int] {
+fn mlkem_compress_poly(p : Array[Int32], d : Int32) -> Array[Int32] {
   let r = mlkem_poly_zero()
   for i in 0..<256 {
     r[i] = mlkem_compress(p[i], d)
@@ -261,7 +261,7 @@ fn mlkem_compress_poly(p : Array[Int], d : Int) -> Array[Int] {
 }
 
 ///|
-fn mlkem_decompress_poly(p : Array[Int], d : Int) -> Array[Int] {
+fn mlkem_decompress_poly(p : Array[Int32], d : Int32) -> Array[Int32] {
   let r = mlkem_poly_zero()
   for i in 0..<256 {
     r[i] = mlkem_decompress(p[i], d)
@@ -270,13 +270,13 @@ fn mlkem_decompress_poly(p : Array[Int], d : Int) -> Array[Int] {
 }
 
 ///|
-fn mlkem_get_bit(b : BytesView, pos : Int) -> Int {
+fn mlkem_get_bit(b : BytesView, pos : Int32) -> Int32 {
   (b[pos / 8].to_int() >> (pos % 8)) & 1
 }
 
 ///|
 /// FIPS 203 Alg 8：从 64·η 字节做中心二项分布采样。
-fn mlkem_cbd(prf : BytesView, eta : Int) -> Array[Int] {
+fn mlkem_cbd(prf : BytesView, eta : Int32) -> Array[Int32] {
   let r = mlkem_poly_zero()
   for i in 0..<256 {
     let mut a = 0
@@ -292,7 +292,7 @@ fn mlkem_cbd(prf : BytesView, eta : Int) -> Array[Int] {
 
 ///|
 /// FIPS 203 Alg 7：SampleNTT（拒绝采样，XOF = SHAKE128(ρ‖j‖i)）。
-fn mlkem_sample_ntt(rho : BytesView, j : Int, i : Int) -> Array[Int] {
+fn mlkem_sample_ntt(rho : BytesView, j : Int32, i : Int32) -> Array[Int32] {
   let xof = Shake128::new()
   let seed = @buffer.Buffer()
   seed.write_bytesview(rho)
@@ -325,7 +325,7 @@ fn mlkem_sample_ntt(rho : BytesView, j : Int, i : Int) -> Array[Int] {
 }
 
 ///|
-fn mlkem_prf(sigma : BytesView, n : Int, out_len : Int) -> Bytes {
+fn mlkem_prf(sigma : BytesView, n : Int32, out_len : Int32) -> Bytes {
   let buf = @buffer.Buffer()
   buf.write_bytesview(sigma)
   buf.write_byte(n.to_byte())
@@ -334,10 +334,10 @@ fn mlkem_prf(sigma : BytesView, n : Int, out_len : Int) -> Bytes {
 
 ///|
 /// 采样整张 A（普通域）：A[i][j] = NTT^{-1}(SampleNTT(ρ, j, i))。
-fn mlkem_expand_matrix(rho : BytesView) -> Array[Array[Array[Int]]] {
-  let rows : Array[Array[Array[Int]]] = []
+fn mlkem_expand_matrix(rho : BytesView) -> Array[Array[Array[Int32]]] {
+  let rows : Array[Array[Array[Int32]]] = []
   for i in 0..<MLKEM_K {
-    let row : Array[Array[Int]] = []
+    let row : Array[Array[Int32]] = []
     for j in 0..<MLKEM_K {
       let p = mlkem_sample_ntt(rho, j, i)
       mlkem_intt(p)
@@ -349,7 +349,10 @@ fn mlkem_expand_matrix(rho : BytesView) -> Array[Array[Array[Int]]] {
 }
 
 ///|
-fn mlkem_mat_vec(row : Array[Array[Int]], v : Array[Array[Int]]) -> Array[Int] {
+fn mlkem_mat_vec(
+  row : Array[Array[Int32]],
+  v : Array[Array[Int32]],
+) -> Array[Int32] {
   let acc = mlkem_poly_zero()
   for j in 0..<v.length() {
     mlkem_poly_add_assign(acc, mlkem_poly_mul(row[j], v[j]))
@@ -358,12 +361,12 @@ fn mlkem_mat_vec(row : Array[Array[Int]], v : Array[Array[Int]]) -> Array[Int] {
 }
 
 ///|
-fn mlkem_encode_poly(p : Array[Int], d : Int) -> Bytes {
+fn mlkem_encode_poly(p : Array[Int32], d : Int32) -> Bytes {
   mlkem_bit_enc(mlkem_compress_poly(p, d), d)
 }
 
 ///|
-fn mlkem_decode_poly(b : BytesView, d : Int) -> Array[Int] {
+fn mlkem_decode_poly(b : BytesView, d : Int32) -> Array[Int32] {
   mlkem_decompress_poly(mlkem_bit_dec(b, d, 256), d)
 }
 
@@ -379,27 +382,33 @@ fn mlkem_concat(parts : Array[Bytes]) -> Bytes {
 ///|
 /// K-PKE 加密（FIPS 203 Alg 14）。`ek` = t̂‖ρ，`m` = 32 字节消息，`r` = 32 字节种子。
 fn mlkem_kpke_encrypt(ek : BytesView, m : BytesView, r : BytesView) -> Bytes {
-  let t : Array[Array[Int]] = []
+  let t : Array[Array[Int32]] = []
   for i in 0..<MLKEM_K {
-    let p = mlkem_bit_dec(ek[i * MLKEM_POLY_BYTES : (i + 1) * MLKEM_POLY_BYTES], 12, 256)
+    let p = mlkem_bit_dec(
+      ek[i * MLKEM_POLY_BYTES:(i + 1) * MLKEM_POLY_BYTES],
+      12,
+      256,
+    )
     mlkem_intt(p)
     t.push(p)
   }
-  let rho = ek[MLKEM_K * MLKEM_POLY_BYTES : MLKEM_K * MLKEM_POLY_BYTES + 32]
+  let rho = ek[MLKEM_K * MLKEM_POLY_BYTES:MLKEM_K * MLKEM_POLY_BYTES + 32]
   let mat = mlkem_expand_matrix(rho)
-  let y : Array[Array[Int]] = []
+  let y : Array[Array[Int32]] = []
   for i in 0..<MLKEM_K {
     y.push(mlkem_cbd(mlkem_prf(r, i, 64 * MLKEM_ETA1)[:], MLKEM_ETA1))
   }
-  let e1 : Array[Array[Int]] = []
+  let e1 : Array[Array[Int32]] = []
   for i in 0..<MLKEM_K {
-    e1.push(mlkem_cbd(mlkem_prf(r, MLKEM_K + i, 64 * MLKEM_ETA2)[:], MLKEM_ETA2))
+    e1.push(
+      mlkem_cbd(mlkem_prf(r, MLKEM_K + i, 64 * MLKEM_ETA2)[:], MLKEM_ETA2),
+    )
   }
   let e2 = mlkem_cbd(mlkem_prf(r, 2 * MLKEM_K, 64 * MLKEM_ETA2)[:], MLKEM_ETA2)
   // u = Aᵀ·y + e1
   let u : Array[Bytes] = []
   for i in 0..<MLKEM_K {
-    let col : Array[Array[Int]] = []
+    let col : Array[Array[Int32]] = []
     for j in 0..<MLKEM_K {
       col.push(mat[j][i])
     }
@@ -418,19 +427,21 @@ fn mlkem_kpke_encrypt(ek : BytesView, m : BytesView, r : BytesView) -> Bytes {
 ///|
 /// K-PKE 解密（FIPS 203 Alg 15），返回 32 字节消息。
 fn mlkem_kpke_decrypt(dk_pke : BytesView, ct : BytesView) -> Bytes {
-  let s : Array[Array[Int]] = []
+  let s : Array[Array[Int32]] = []
   for i in 0..<MLKEM_K {
-    let p = mlkem_bit_dec(dk_pke[i * MLKEM_POLY_BYTES : (i + 1) * MLKEM_POLY_BYTES], 12, 256)
+    let p = mlkem_bit_dec(
+      dk_pke[i * MLKEM_POLY_BYTES:(i + 1) * MLKEM_POLY_BYTES],
+      12,
+      256,
+    )
     mlkem_intt(p)
     s.push(p)
   }
-  let u : Array[Array[Int]] = []
+  let u : Array[Array[Int32]] = []
   for i in 0..<MLKEM_K {
-    u.push(
-      mlkem_decode_poly(ct[i * 320 : (i + 1) * 320], MLKEM_DU),
-    )
+    u.push(mlkem_decode_poly(ct[i * 320:(i + 1) * 320], MLKEM_DU))
   }
-  let v = mlkem_decode_poly(ct[MLKEM_K * 320 : MLKEM_K * 320 + 128], MLKEM_DV)
+  let v = mlkem_decode_poly(ct[MLKEM_K * 320:MLKEM_K * 320 + 128], MLKEM_DV)
   let mut w = v
   for i in 0..<MLKEM_K {
     w = mlkem_poly_sub(w, mlkem_poly_mul(s[i], u[i]))
@@ -463,11 +474,16 @@ pub fn mlkem768_keygen_from_seed(seed : BytesView) -> (Bytes, Bytes) {
   let rho = g[0:32]
   let sigma = g[32:64]
   let mat = mlkem_expand_matrix(rho[:])
-  let s : Array[Array[Int]] = []
-  let e : Array[Array[Int]] = []
+  let s : Array[Array[Int32]] = []
+  let e : Array[Array[Int32]] = []
   for i in 0..<MLKEM_K {
     s.push(mlkem_cbd(mlkem_prf(sigma[:], i, 64 * MLKEM_ETA1)[:], MLKEM_ETA1))
-    e.push(mlkem_cbd(mlkem_prf(sigma[:], MLKEM_K + i, 64 * MLKEM_ETA1)[:], MLKEM_ETA1))
+    e.push(
+      mlkem_cbd(
+        mlkem_prf(sigma[:], MLKEM_K + i, 64 * MLKEM_ETA1)[:],
+        MLKEM_ETA1,
+      ),
+    )
   }
   let sk_parts : Array[Bytes] = []
   let pk_parts : Array[Bytes] = []
@@ -486,7 +502,7 @@ pub fn mlkem768_keygen_from_seed(seed : BytesView) -> (Bytes, Bytes) {
 }
 
 ///|
-fn mlkem_ntt_copy(p : Array[Int]) -> Array[Int] {
+fn mlkem_ntt_copy(p : Array[Int32]) -> Array[Int32] {
   let r = mlkem_poly_zero()
   for i in 0..<256 {
     r[i] = p[i]
@@ -498,10 +514,9 @@ fn mlkem_ntt_copy(p : Array[Int]) -> Array[Int] {
 ///|
 /// 用平台熵生成 ML-KEM-768 密钥对。取不到熵就报错（fail-closed），绝不回退到弱随机。
 pub fn mlkem768_keygen() -> (Bytes, Bytes) raise MlKemError {
-  let seed = try {
-    random_bytes(64)
-  } catch {
-    _ => raise MlKemRandomUnavailable(msg="no platform entropy for ML-KEM keygen")
+  let seed = random_bytes(64) catch {
+    _ =>
+      raise MlKemRandomUnavailable(msg="no platform entropy for ML-KEM keygen")
   }
   mlkem768_keygen_from_seed(seed[:])
 }
@@ -512,10 +527,9 @@ pub fn mlkem768_encapsulate(pk : BytesView) -> (Bytes, Bytes) raise MlKemError {
   guard pk.length() == 1184 else {
     raise MlKemRandomUnavailable(msg="ML-KEM-768 pk must be 1184 bytes")
   }
-  let m = try {
-    random_bytes(32)
-  } catch {
-    _ => raise MlKemRandomUnavailable(msg="no platform entropy for ML-KEM encaps")
+  let m = random_bytes(32) catch {
+    _ =>
+      raise MlKemRandomUnavailable(msg="no platform entropy for ML-KEM encaps")
   }
   mlkem768_encapsulate_deterministic(pk, m[:])
 }

@@ -48,8 +48,14 @@ test "x25519_rfc7748_6_1_dh" {
   let u2 : Bytes = b"\x85\x20\xf0\x09\x89\x30\xa7\x54\x74\x8b\x7d\xdc\xb4\x3e\xf7\x5a" +
     b"\x0d\xbf\x3a\x0d\x26\x38\x1a\xf4\xeb\xa4\xa9\x8e\xaa\x9b\x4e\x6a"
   assert_true(bytes_to_hex_string(x25519(kb[:], u2[:])[:]) == want)
-  assert_true(bytes_to_hex_string(x25519_base(k[:])[:]) == "8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a")
-  assert_true(bytes_to_hex_string(x25519_base(kb[:])[:]) == "de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f")
+  assert_true(
+    bytes_to_hex_string(x25519_base(k[:])[:]) ==
+    "8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a",
+  )
+  assert_true(
+    bytes_to_hex_string(x25519_base(kb[:])[:]) ==
+    "de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f",
+  )
 }
 
 ///|

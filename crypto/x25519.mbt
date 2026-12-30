@@ -183,7 +183,7 @@ fn fe_sq(a : Array[Int64]) -> Array[Int64] {
 
 ///|
 /// 常量时间交换（`swap` 取 0/1）。
-fn fe_cswap(a : Array[Int64], b : Array[Int64], swap : Int) -> Unit {
+fn fe_cswap(a : Array[Int64], b : Array[Int64], swap : Int32) -> Unit {
   let mask = 0L - swap.to_int64()
   for i in 0..<17 {
     let t = mask & (a[i] ^ b[i])

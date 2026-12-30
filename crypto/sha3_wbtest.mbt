@@ -18,13 +18,19 @@
 ///|
 test "sha3_256_empty" {
   let m : Bytes = b""
-  assert_true(bytes_to_hex_string(sha3_256(m[:])[:]) == "a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a")
+  assert_true(
+    bytes_to_hex_string(sha3_256(m[:])[:]) ==
+    "a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a",
+  )
 }
 
 ///|
 test "sha3_256_abc" {
   let m : Bytes = b"\x61\x62\x63"
-  assert_true(bytes_to_hex_string(sha3_256(m[:])[:]) == "3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532")
+  assert_true(
+    bytes_to_hex_string(sha3_256(m[:])[:]) ==
+    "3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532",
+  )
 }
 
 ///|
@@ -45,7 +51,10 @@ test "sha3_256_long" {
     b"\xd0\xd1\xd2\xd3\xd4\xd5\xd6\xd7\xd8\xd9\xda\xdb\xdc\xdd\xde\xdf" +
     b"\xe0\xe1\xe2\xe3\xe4\xe5\xe6\xe7\xe8\xe9\xea\xeb\xec\xed\xee\xef" +
     b"\xf0\xf1\xf2\xf3\xf4\xf5\xf6\xf7\xf8\xf9\xfa\xfb\xfc\xfd\xfe\xff"
-  assert_true(bytes_to_hex_string(sha3_256(m[:])[:]) == "9b04c091da96b997afb8f2585d608aebe9c4a904f7d52c8f28c7e4d2dd9fba5f")
+  assert_true(
+    bytes_to_hex_string(sha3_256(m[:])[:]) ==
+    "9b04c091da96b997afb8f2585d608aebe9c4a904f7d52c8f28c7e4d2dd9fba5f",
+  )
 }
 
 ///|
@@ -59,7 +68,10 @@ test "sha3_256_len135" {
     b"\xa3\xaa\xb1\xb8\xbf\xc6\xcd\xd4\xdb\xe2\xe9\xf0\xf7\xfe\x05\x0c" +
     b"\x13\x1a\x21\x28\x2f\x36\x3d\x44\x4b\x52\x59\x60\x67\x6e\x75\x7c" +
     b"\x83\x8a\x91\x98\x9f\xa6\xad"
-  assert_true(bytes_to_hex_string(sha3_256(m[:])[:]) == "d9dcf1f98e49a79b0643a9e68fef48079ff8777c5e7e7f93469ded65f192ac71")
+  assert_true(
+    bytes_to_hex_string(sha3_256(m[:])[:]) ==
+    "d9dcf1f98e49a79b0643a9e68fef48079ff8777c5e7e7f93469ded65f192ac71",
+  )
 }
 
 ///|
@@ -73,7 +85,10 @@ test "sha3_256_len136" {
     b"\xa3\xaa\xb1\xb8\xbf\xc6\xcd\xd4\xdb\xe2\xe9\xf0\xf7\xfe\x05\x0c" +
     b"\x13\x1a\x21\x28\x2f\x36\x3d\x44\x4b\x52\x59\x60\x67\x6e\x75\x7c" +
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4"
-  assert_true(bytes_to_hex_string(sha3_256(m[:])[:]) == "743bd32e775ac7387a57d4d574c89ddef5ebcb08bb5cc6b88c55a27b5035cc45")
+  assert_true(
+    bytes_to_hex_string(sha3_256(m[:])[:]) ==
+    "743bd32e775ac7387a57d4d574c89ddef5ebcb08bb5cc6b88c55a27b5035cc45",
+  )
 }
 
 ///|
@@ -87,7 +102,10 @@ test "sha3_256_len137" {
     b"\xa3\xaa\xb1\xb8\xbf\xc6\xcd\xd4\xdb\xe2\xe9\xf0\xf7\xfe\x05\x0c" +
     b"\x13\x1a\x21\x28\x2f\x36\x3d\x44\x4b\x52\x59\x60\x67\x6e\x75\x7c" +
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb"
-  assert_true(bytes_to_hex_string(sha3_256(m[:])[:]) == "01d47e8d6dce6e3dcbf1baa6f845b6ace4ef74bd17da8176ecc49bc35dbe5d21")
+  assert_true(
+    bytes_to_hex_string(sha3_256(m[:])[:]) ==
+    "01d47e8d6dce6e3dcbf1baa6f845b6ace4ef74bd17da8176ecc49bc35dbe5d21",
+  )
 }
 
 ///|
@@ -103,7 +121,10 @@ test "sha3_256_len167" {
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb\xc2\xc9\xd0\xd7\xde\xe5\xec" +
     b"\xf3\xfa\x01\x08\x0f\x16\x1d\x24\x2b\x32\x39\x40\x47\x4e\x55\x5c" +
     b"\x63\x6a\x71\x78\x7f\x86\x8d"
-  assert_true(bytes_to_hex_string(sha3_256(m[:])[:]) == "684bf83317ea400f033de352516c168261086092de3a12b6478a20f870a18096")
+  assert_true(
+    bytes_to_hex_string(sha3_256(m[:])[:]) ==
+    "684bf83317ea400f033de352516c168261086092de3a12b6478a20f870a18096",
+  )
 }
 
 ///|
@@ -119,7 +140,10 @@ test "sha3_256_len168" {
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb\xc2\xc9\xd0\xd7\xde\xe5\xec" +
     b"\xf3\xfa\x01\x08\x0f\x16\x1d\x24\x2b\x32\x39\x40\x47\x4e\x55\x5c" +
     b"\x63\x6a\x71\x78\x7f\x86\x8d\x94"
-  assert_true(bytes_to_hex_string(sha3_256(m[:])[:]) == "a5a267be792383677005e1628c1c16a64e0c4e2c9ce096287d389c58706a86d1")
+  assert_true(
+    bytes_to_hex_string(sha3_256(m[:])[:]) ==
+    "a5a267be792383677005e1628c1c16a64e0c4e2c9ce096287d389c58706a86d1",
+  )
 }
 
 ///|
@@ -135,7 +159,10 @@ test "sha3_256_len169" {
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb\xc2\xc9\xd0\xd7\xde\xe5\xec" +
     b"\xf3\xfa\x01\x08\x0f\x16\x1d\x24\x2b\x32\x39\x40\x47\x4e\x55\x5c" +
     b"\x63\x6a\x71\x78\x7f\x86\x8d\x94\x9b"
-  assert_true(bytes_to_hex_string(sha3_256(m[:])[:]) == "f7a2c4983e6cf26809daea869b625a0748da650270acad5d223be730bb700954")
+  assert_true(
+    bytes_to_hex_string(sha3_256(m[:])[:]) ==
+    "f7a2c4983e6cf26809daea869b625a0748da650270acad5d223be730bb700954",
+  )
 }
 
 ///|
@@ -145,7 +172,10 @@ test "sha3_256_len71" {
     b"\xe3\xea\xf1\xf8\xff\x06\x0d\x14\x1b\x22\x29\x30\x37\x3e\x45\x4c" +
     b"\x53\x5a\x61\x68\x6f\x76\x7d\x84\x8b\x92\x99\xa0\xa7\xae\xb5\xbc" +
     b"\xc3\xca\xd1\xd8\xdf\xe6\xed"
-  assert_true(bytes_to_hex_string(sha3_256(m[:])[:]) == "254f2ac1df8eae4233c0c2fe74a03331b856518800936943cdbe57d7d224f224")
+  assert_true(
+    bytes_to_hex_string(sha3_256(m[:])[:]) ==
+    "254f2ac1df8eae4233c0c2fe74a03331b856518800936943cdbe57d7d224f224",
+  )
 }
 
 ///|
@@ -155,7 +185,10 @@ test "sha3_256_len72" {
     b"\xe3\xea\xf1\xf8\xff\x06\x0d\x14\x1b\x22\x29\x30\x37\x3e\x45\x4c" +
     b"\x53\x5a\x61\x68\x6f\x76\x7d\x84\x8b\x92\x99\xa0\xa7\xae\xb5\xbc" +
     b"\xc3\xca\xd1\xd8\xdf\xe6\xed\xf4"
-  assert_true(bytes_to_hex_string(sha3_256(m[:])[:]) == "f4bb95e698a2c13bd27f089f3762076daa40b629dc5d7ec53dbe163fca4a4bf3")
+  assert_true(
+    bytes_to_hex_string(sha3_256(m[:])[:]) ==
+    "f4bb95e698a2c13bd27f089f3762076daa40b629dc5d7ec53dbe163fca4a4bf3",
+  )
 }
 
 ///|
@@ -165,7 +198,10 @@ test "sha3_256_len73" {
     b"\xe3\xea\xf1\xf8\xff\x06\x0d\x14\x1b\x22\x29\x30\x37\x3e\x45\x4c" +
     b"\x53\x5a\x61\x68\x6f\x76\x7d\x84\x8b\x92\x99\xa0\xa7\xae\xb5\xbc" +
     b"\xc3\xca\xd1\xd8\xdf\xe6\xed\xf4\xfb"
-  assert_true(bytes_to_hex_string(sha3_256(m[:])[:]) == "c610c3522f9423c2c706b1e26e532b121b67eb06c897d478ac6bb80ddbc8ae1f")
+  assert_true(
+    bytes_to_hex_string(sha3_256(m[:])[:]) ==
+    "c610c3522f9423c2c706b1e26e532b121b67eb06c897d478ac6bb80ddbc8ae1f",
+  )
 }
 
 ///|
@@ -176,19 +212,27 @@ test "sha3_256_incremental_matches_oneshot" {
   h.update(msg[100:250])
   h.update(msg[250:])
   let inc = h.finalize()
-  assert_true(bytes_to_hex_string(inc[:]) == bytes_to_hex_string(sha3_256(msg[:])[:]))
+  assert_true(
+    bytes_to_hex_string(inc[:]) == bytes_to_hex_string(sha3_256(msg[:])[:]),
+  )
 }
 
 ///|
 test "sha3_512_empty" {
   let m : Bytes = b""
-  assert_true(bytes_to_hex_string(sha3_512(m[:])[:]) == "a69f73cca23a9ac5c8b567dc185a756e97c982164fe25859e0d1dcc1475c80a615b2123af1f5f94c11e3e9402c3ac558f500199d95b6d3e301758586281dcd26")
+  assert_true(
+    bytes_to_hex_string(sha3_512(m[:])[:]) ==
+    "a69f73cca23a9ac5c8b567dc185a756e97c982164fe25859e0d1dcc1475c80a615b2123af1f5f94c11e3e9402c3ac558f500199d95b6d3e301758586281dcd26",
+  )
 }
 
 ///|
 test "sha3_512_abc" {
   let m : Bytes = b"\x61\x62\x63"
-  assert_true(bytes_to_hex_string(sha3_512(m[:])[:]) == "b751850b1a57168a5693cd924b6b096e08f621827444f70d884f5d0240d2712e10e116e9192af3c91a7ec57647e3934057340b4cf408d5a56592f8274eec53f0")
+  assert_true(
+    bytes_to_hex_string(sha3_512(m[:])[:]) ==
+    "b751850b1a57168a5693cd924b6b096e08f621827444f70d884f5d0240d2712e10e116e9192af3c91a7ec57647e3934057340b4cf408d5a56592f8274eec53f0",
+  )
 }
 
 ///|
@@ -209,7 +253,10 @@ test "sha3_512_long" {
     b"\xd0\xd1\xd2\xd3\xd4\xd5\xd6\xd7\xd8\xd9\xda\xdb\xdc\xdd\xde\xdf" +
     b"\xe0\xe1\xe2\xe3\xe4\xe5\xe6\xe7\xe8\xe9\xea\xeb\xec\xed\xee\xef" +
     b"\xf0\xf1\xf2\xf3\xf4\xf5\xf6\xf7\xf8\xf9\xfa\xfb\xfc\xfd\xfe\xff"
-  assert_true(bytes_to_hex_string(sha3_512(m[:])[:]) == "3a843af1f872928f0bbbb513207a1a8e14e3d911269fff521292d07dbd5e2e520d6c2634292801184ffa54fd5f1e992ccfdaff8162f5c5f6d1ea79dbcae97e1d")
+  assert_true(
+    bytes_to_hex_string(sha3_512(m[:])[:]) ==
+    "3a843af1f872928f0bbbb513207a1a8e14e3d911269fff521292d07dbd5e2e520d6c2634292801184ffa54fd5f1e992ccfdaff8162f5c5f6d1ea79dbcae97e1d",
+  )
 }
 
 ///|
@@ -223,7 +270,10 @@ test "sha3_512_len135" {
     b"\xa3\xaa\xb1\xb8\xbf\xc6\xcd\xd4\xdb\xe2\xe9\xf0\xf7\xfe\x05\x0c" +
     b"\x13\x1a\x21\x28\x2f\x36\x3d\x44\x4b\x52\x59\x60\x67\x6e\x75\x7c" +
     b"\x83\x8a\x91\x98\x9f\xa6\xad"
-  assert_true(bytes_to_hex_string(sha3_512(m[:])[:]) == "9e9d81e346cf9a62dc4bda518e4096db553188368da1535eaa441982b98d399c0c8f0136f987886b94d1770387e07b276660317ccb66884cc7427550b7780cd4")
+  assert_true(
+    bytes_to_hex_string(sha3_512(m[:])[:]) ==
+    "9e9d81e346cf9a62dc4bda518e4096db553188368da1535eaa441982b98d399c0c8f0136f987886b94d1770387e07b276660317ccb66884cc7427550b7780cd4",
+  )
 }
 
 ///|
@@ -237,7 +287,10 @@ test "sha3_512_len136" {
     b"\xa3\xaa\xb1\xb8\xbf\xc6\xcd\xd4\xdb\xe2\xe9\xf0\xf7\xfe\x05\x0c" +
     b"\x13\x1a\x21\x28\x2f\x36\x3d\x44\x4b\x52\x59\x60\x67\x6e\x75\x7c" +
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4"
-  assert_true(bytes_to_hex_string(sha3_512(m[:])[:]) == "62c81b78426786e5a5d431082d98857c7e6b1988fd721478386233be5c19731cea3944dc24e192fb976e422d8bd31524c35026e615ab54c31a58ab772abfe6d7")
+  assert_true(
+    bytes_to_hex_string(sha3_512(m[:])[:]) ==
+    "62c81b78426786e5a5d431082d98857c7e6b1988fd721478386233be5c19731cea3944dc24e192fb976e422d8bd31524c35026e615ab54c31a58ab772abfe6d7",
+  )
 }
 
 ///|
@@ -251,7 +304,10 @@ test "sha3_512_len137" {
     b"\xa3\xaa\xb1\xb8\xbf\xc6\xcd\xd4\xdb\xe2\xe9\xf0\xf7\xfe\x05\x0c" +
     b"\x13\x1a\x21\x28\x2f\x36\x3d\x44\x4b\x52\x59\x60\x67\x6e\x75\x7c" +
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb"
-  assert_true(bytes_to_hex_string(sha3_512(m[:])[:]) == "3fd9dc45a7cdc291153d7b714ad68d824184c4166d2c980d41d5eaf9266e03892f965346361f62cb34404cfea6ea165dcdd8c34be99abdc9c500a1fedc315402")
+  assert_true(
+    bytes_to_hex_string(sha3_512(m[:])[:]) ==
+    "3fd9dc45a7cdc291153d7b714ad68d824184c4166d2c980d41d5eaf9266e03892f965346361f62cb34404cfea6ea165dcdd8c34be99abdc9c500a1fedc315402",
+  )
 }
 
 ///|
@@ -267,7 +323,10 @@ test "sha3_512_len167" {
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb\xc2\xc9\xd0\xd7\xde\xe5\xec" +
     b"\xf3\xfa\x01\x08\x0f\x16\x1d\x24\x2b\x32\x39\x40\x47\x4e\x55\x5c" +
     b"\x63\x6a\x71\x78\x7f\x86\x8d"
-  assert_true(bytes_to_hex_string(sha3_512(m[:])[:]) == "f630f6e4fb09197b8d2503268c3fa8c5e637d7c991b7ee79d7e12ba5cc6e53f27f62f643df5fd6d254f515bcbe687b6ab9e442ffbad82288f026d6cf0645ffc6")
+  assert_true(
+    bytes_to_hex_string(sha3_512(m[:])[:]) ==
+    "f630f6e4fb09197b8d2503268c3fa8c5e637d7c991b7ee79d7e12ba5cc6e53f27f62f643df5fd6d254f515bcbe687b6ab9e442ffbad82288f026d6cf0645ffc6",
+  )
 }
 
 ///|
@@ -283,7 +342,10 @@ test "sha3_512_len168" {
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb\xc2\xc9\xd0\xd7\xde\xe5\xec" +
     b"\xf3\xfa\x01\x08\x0f\x16\x1d\x24\x2b\x32\x39\x40\x47\x4e\x55\x5c" +
     b"\x63\x6a\x71\x78\x7f\x86\x8d\x94"
-  assert_true(bytes_to_hex_string(sha3_512(m[:])[:]) == "460d5cc545a8c466031bb9002635167603da38b2496544508b5af2f123c33feb690a5b4c442ed89191687f0f1b9dddc7ff343f148f306f85c68e1ce3c8a68b8c")
+  assert_true(
+    bytes_to_hex_string(sha3_512(m[:])[:]) ==
+    "460d5cc545a8c466031bb9002635167603da38b2496544508b5af2f123c33feb690a5b4c442ed89191687f0f1b9dddc7ff343f148f306f85c68e1ce3c8a68b8c",
+  )
 }
 
 ///|
@@ -299,7 +361,10 @@ test "sha3_512_len169" {
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb\xc2\xc9\xd0\xd7\xde\xe5\xec" +
     b"\xf3\xfa\x01\x08\x0f\x16\x1d\x24\x2b\x32\x39\x40\x47\x4e\x55\x5c" +
     b"\x63\x6a\x71\x78\x7f\x86\x8d\x94\x9b"
-  assert_true(bytes_to_hex_string(sha3_512(m[:])[:]) == "6168dfb98a5dc4257914b2af383012d4202cbcd77afa316c62e5495b394496bd2ff411fab81c081d8f41de1c7e0273fbb3cf9a38d0892235ac60e5090c4d5904")
+  assert_true(
+    bytes_to_hex_string(sha3_512(m[:])[:]) ==
+    "6168dfb98a5dc4257914b2af383012d4202cbcd77afa316c62e5495b394496bd2ff411fab81c081d8f41de1c7e0273fbb3cf9a38d0892235ac60e5090c4d5904",
+  )
 }
 
 ///|
@@ -309,7 +374,10 @@ test "sha3_512_len71" {
     b"\xe3\xea\xf1\xf8\xff\x06\x0d\x14\x1b\x22\x29\x30\x37\x3e\x45\x4c" +
     b"\x53\x5a\x61\x68\x6f\x76\x7d\x84\x8b\x92\x99\xa0\xa7\xae\xb5\xbc" +
     b"\xc3\xca\xd1\xd8\xdf\xe6\xed"
-  assert_true(bytes_to_hex_string(sha3_512(m[:])[:]) == "a02d5795bffd44cb0ac3cc3401ae89056b8017242eaf7e802033e974672ce7945811760c3b0d9578bc51bf90c364636ac87cda9b4f3e45620ea9c030421e9d86")
+  assert_true(
+    bytes_to_hex_string(sha3_512(m[:])[:]) ==
+    "a02d5795bffd44cb0ac3cc3401ae89056b8017242eaf7e802033e974672ce7945811760c3b0d9578bc51bf90c364636ac87cda9b4f3e45620ea9c030421e9d86",
+  )
 }
 
 ///|
@@ -319,7 +387,10 @@ test "sha3_512_len72" {
     b"\xe3\xea\xf1\xf8\xff\x06\x0d\x14\x1b\x22\x29\x30\x37\x3e\x45\x4c" +
     b"\x53\x5a\x61\x68\x6f\x76\x7d\x84\x8b\x92\x99\xa0\xa7\xae\xb5\xbc" +
     b"\xc3\xca\xd1\xd8\xdf\xe6\xed\xf4"
-  assert_true(bytes_to_hex_string(sha3_512(m[:])[:]) == "2ec0da5ff440c192d33033c4257eb39dcbd27edd7e41b5ac8db9daf13db501a2ef938151aaddd82f600335654f77512cbcc926ec5abb05b79282ec716d685618")
+  assert_true(
+    bytes_to_hex_string(sha3_512(m[:])[:]) ==
+    "2ec0da5ff440c192d33033c4257eb39dcbd27edd7e41b5ac8db9daf13db501a2ef938151aaddd82f600335654f77512cbcc926ec5abb05b79282ec716d685618",
+  )
 }
 
 ///|
@@ -329,19 +400,28 @@ test "sha3_512_len73" {
     b"\xe3\xea\xf1\xf8\xff\x06\x0d\x14\x1b\x22\x29\x30\x37\x3e\x45\x4c" +
     b"\x53\x5a\x61\x68\x6f\x76\x7d\x84\x8b\x92\x99\xa0\xa7\xae\xb5\xbc" +
     b"\xc3\xca\xd1\xd8\xdf\xe6\xed\xf4\xfb"
-  assert_true(bytes_to_hex_string(sha3_512(m[:])[:]) == "d26d1f9fc91b1d6c31405cc4a546f246fa7777f698d956c26a15170bccdd696aab3ee2e0597ee6f33bc7ac0336b1e4bfa0cc4355ab9faf8111cf27312640fd65")
+  assert_true(
+    bytes_to_hex_string(sha3_512(m[:])[:]) ==
+    "d26d1f9fc91b1d6c31405cc4a546f246fa7777f698d956c26a15170bccdd696aab3ee2e0597ee6f33bc7ac0336b1e4bfa0cc4355ab9faf8111cf27312640fd65",
+  )
 }
 
 ///|
 test "shake128_empty" {
   let m : Bytes = b""
-  assert_true(bytes_to_hex_string(shake128(m[:], 32)[:]) == "7f9c2ba4e88f827d616045507605853ed73b8093f6efbc88eb1a6eacfa66ef26")
+  assert_true(
+    bytes_to_hex_string(shake128(m[:], 32)[:]) ==
+    "7f9c2ba4e88f827d616045507605853ed73b8093f6efbc88eb1a6eacfa66ef26",
+  )
 }
 
 ///|
 test "shake128_abc" {
   let m : Bytes = b"\x61\x62\x63"
-  assert_true(bytes_to_hex_string(shake128(m[:], 32)[:]) == "5881092dd818bf5cf8a3ddb793fbcba74097d5c526a6d35f97b83351940f2cc8")
+  assert_true(
+    bytes_to_hex_string(shake128(m[:], 32)[:]) ==
+    "5881092dd818bf5cf8a3ddb793fbcba74097d5c526a6d35f97b83351940f2cc8",
+  )
 }
 
 ///|
@@ -362,7 +442,10 @@ test "shake128_long" {
     b"\xd0\xd1\xd2\xd3\xd4\xd5\xd6\xd7\xd8\xd9\xda\xdb\xdc\xdd\xde\xdf" +
     b"\xe0\xe1\xe2\xe3\xe4\xe5\xe6\xe7\xe8\xe9\xea\xeb\xec\xed\xee\xef" +
     b"\xf0\xf1\xf2\xf3\xf4\xf5\xf6\xf7\xf8\xf9\xfa\xfb\xfc\xfd\xfe\xff"
-  assert_true(bytes_to_hex_string(shake128(m[:], 32)[:]) == "9d32ba2aa8f40b0cdf108376d77abfd5c97f149e6ba0c9efe3499c7b3c039b0a")
+  assert_true(
+    bytes_to_hex_string(shake128(m[:], 32)[:]) ==
+    "9d32ba2aa8f40b0cdf108376d77abfd5c97f149e6ba0c9efe3499c7b3c039b0a",
+  )
 }
 
 ///|
@@ -376,7 +459,10 @@ test "shake128_len135" {
     b"\xa3\xaa\xb1\xb8\xbf\xc6\xcd\xd4\xdb\xe2\xe9\xf0\xf7\xfe\x05\x0c" +
     b"\x13\x1a\x21\x28\x2f\x36\x3d\x44\x4b\x52\x59\x60\x67\x6e\x75\x7c" +
     b"\x83\x8a\x91\x98\x9f\xa6\xad"
-  assert_true(bytes_to_hex_string(shake128(m[:], 32)[:]) == "c46af4f9a43a25a3f21d90f6a131ff3ed6944306e8c29a7c03f7e237e42c7e0c")
+  assert_true(
+    bytes_to_hex_string(shake128(m[:], 32)[:]) ==
+    "c46af4f9a43a25a3f21d90f6a131ff3ed6944306e8c29a7c03f7e237e42c7e0c",
+  )
 }
 
 ///|
@@ -390,7 +476,10 @@ test "shake128_len136" {
     b"\xa3\xaa\xb1\xb8\xbf\xc6\xcd\xd4\xdb\xe2\xe9\xf0\xf7\xfe\x05\x0c" +
     b"\x13\x1a\x21\x28\x2f\x36\x3d\x44\x4b\x52\x59\x60\x67\x6e\x75\x7c" +
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4"
-  assert_true(bytes_to_hex_string(shake128(m[:], 32)[:]) == "c9b065cf999862c0c15d02ffa9450e5bf9b57d8457e3a366700de35043f450b4")
+  assert_true(
+    bytes_to_hex_string(shake128(m[:], 32)[:]) ==
+    "c9b065cf999862c0c15d02ffa9450e5bf9b57d8457e3a366700de35043f450b4",
+  )
 }
 
 ///|
@@ -404,7 +493,10 @@ test "shake128_len137" {
     b"\xa3\xaa\xb1\xb8\xbf\xc6\xcd\xd4\xdb\xe2\xe9\xf0\xf7\xfe\x05\x0c" +
     b"\x13\x1a\x21\x28\x2f\x36\x3d\x44\x4b\x52\x59\x60\x67\x6e\x75\x7c" +
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb"
-  assert_true(bytes_to_hex_string(shake128(m[:], 32)[:]) == "4bd0a672017e58746a1d4c98e2474ce03edf72679bb40f9613070cff215ae1b7")
+  assert_true(
+    bytes_to_hex_string(shake128(m[:], 32)[:]) ==
+    "4bd0a672017e58746a1d4c98e2474ce03edf72679bb40f9613070cff215ae1b7",
+  )
 }
 
 ///|
@@ -420,7 +512,10 @@ test "shake128_len167" {
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb\xc2\xc9\xd0\xd7\xde\xe5\xec" +
     b"\xf3\xfa\x01\x08\x0f\x16\x1d\x24\x2b\x32\x39\x40\x47\x4e\x55\x5c" +
     b"\x63\x6a\x71\x78\x7f\x86\x8d"
-  assert_true(bytes_to_hex_string(shake128(m[:], 32)[:]) == "bb961bb015521037905f9baf69ce60dd3ba73f6ead09a559c8d8a85e10753bca")
+  assert_true(
+    bytes_to_hex_string(shake128(m[:], 32)[:]) ==
+    "bb961bb015521037905f9baf69ce60dd3ba73f6ead09a559c8d8a85e10753bca",
+  )
 }
 
 ///|
@@ -436,7 +531,10 @@ test "shake128_len168" {
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb\xc2\xc9\xd0\xd7\xde\xe5\xec" +
     b"\xf3\xfa\x01\x08\x0f\x16\x1d\x24\x2b\x32\x39\x40\x47\x4e\x55\x5c" +
     b"\x63\x6a\x71\x78\x7f\x86\x8d\x94"
-  assert_true(bytes_to_hex_string(shake128(m[:], 32)[:]) == "d4f73f3b6c4b72d05f45ed1f80b5774409f9cf336fc202bffa42ac38a6d3fbee")
+  assert_true(
+    bytes_to_hex_string(shake128(m[:], 32)[:]) ==
+    "d4f73f3b6c4b72d05f45ed1f80b5774409f9cf336fc202bffa42ac38a6d3fbee",
+  )
 }
 
 ///|
@@ -452,7 +550,10 @@ test "shake128_len169" {
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb\xc2\xc9\xd0\xd7\xde\xe5\xec" +
     b"\xf3\xfa\x01\x08\x0f\x16\x1d\x24\x2b\x32\x39\x40\x47\x4e\x55\x5c" +
     b"\x63\x6a\x71\x78\x7f\x86\x8d\x94\x9b"
-  assert_true(bytes_to_hex_string(shake128(m[:], 32)[:]) == "30454dd0f630ab1bb8fada554060d54012efdbb8e782d013f83a16af1282ca81")
+  assert_true(
+    bytes_to_hex_string(shake128(m[:], 32)[:]) ==
+    "30454dd0f630ab1bb8fada554060d54012efdbb8e782d013f83a16af1282ca81",
+  )
 }
 
 ///|
@@ -462,7 +563,10 @@ test "shake128_len71" {
     b"\xe3\xea\xf1\xf8\xff\x06\x0d\x14\x1b\x22\x29\x30\x37\x3e\x45\x4c" +
     b"\x53\x5a\x61\x68\x6f\x76\x7d\x84\x8b\x92\x99\xa0\xa7\xae\xb5\xbc" +
     b"\xc3\xca\xd1\xd8\xdf\xe6\xed"
-  assert_true(bytes_to_hex_string(shake128(m[:], 32)[:]) == "4a7cb3f7fb0004e031fb6317d81da96993227b8e514f19a7e037e7541e5b1511")
+  assert_true(
+    bytes_to_hex_string(shake128(m[:], 32)[:]) ==
+    "4a7cb3f7fb0004e031fb6317d81da96993227b8e514f19a7e037e7541e5b1511",
+  )
 }
 
 ///|
@@ -472,7 +576,10 @@ test "shake128_len72" {
     b"\xe3\xea\xf1\xf8\xff\x06\x0d\x14\x1b\x22\x29\x30\x37\x3e\x45\x4c" +
     b"\x53\x5a\x61\x68\x6f\x76\x7d\x84\x8b\x92\x99\xa0\xa7\xae\xb5\xbc" +
     b"\xc3\xca\xd1\xd8\xdf\xe6\xed\xf4"
-  assert_true(bytes_to_hex_string(shake128(m[:], 32)[:]) == "4bbb1d27936a26de9c41ef1a7014be106ab9ad8f10dd68e8d693d00dbdb89f2b")
+  assert_true(
+    bytes_to_hex_string(shake128(m[:], 32)[:]) ==
+    "4bbb1d27936a26de9c41ef1a7014be106ab9ad8f10dd68e8d693d00dbdb89f2b",
+  )
 }
 
 ///|
@@ -482,19 +589,28 @@ test "shake128_len73" {
     b"\xe3\xea\xf1\xf8\xff\x06\x0d\x14\x1b\x22\x29\x30\x37\x3e\x45\x4c" +
     b"\x53\x5a\x61\x68\x6f\x76\x7d\x84\x8b\x92\x99\xa0\xa7\xae\xb5\xbc" +
     b"\xc3\xca\xd1\xd8\xdf\xe6\xed\xf4\xfb"
-  assert_true(bytes_to_hex_string(shake128(m[:], 32)[:]) == "d639407b276ee21fdcefe0e178d35b4901e19a0283879943e085d3a05c38f757")
+  assert_true(
+    bytes_to_hex_string(shake128(m[:], 32)[:]) ==
+    "d639407b276ee21fdcefe0e178d35b4901e19a0283879943e085d3a05c38f757",
+  )
 }
 
 ///|
 test "shake256_empty" {
   let m : Bytes = b""
-  assert_true(bytes_to_hex_string(shake256(m[:], 64)[:]) == "46b9dd2b0ba88d13233b3feb743eeb243fcd52ea62b81b82b50c27646ed5762fd75dc4ddd8c0f200cb05019d67b592f6fc821c49479ab48640292eacb3b7c4be")
+  assert_true(
+    bytes_to_hex_string(shake256(m[:], 64)[:]) ==
+    "46b9dd2b0ba88d13233b3feb743eeb243fcd52ea62b81b82b50c27646ed5762fd75dc4ddd8c0f200cb05019d67b592f6fc821c49479ab48640292eacb3b7c4be",
+  )
 }
 
 ///|
 test "shake256_abc" {
   let m : Bytes = b"\x61\x62\x63"
-  assert_true(bytes_to_hex_string(shake256(m[:], 64)[:]) == "483366601360a8771c6863080cc4114d8db44530f8f1e1ee4f94ea37e78b5739d5a15bef186a5386c75744c0527e1faa9f8726e462a12a4feb06bd8801e751e4")
+  assert_true(
+    bytes_to_hex_string(shake256(m[:], 64)[:]) ==
+    "483366601360a8771c6863080cc4114d8db44530f8f1e1ee4f94ea37e78b5739d5a15bef186a5386c75744c0527e1faa9f8726e462a12a4feb06bd8801e751e4",
+  )
 }
 
 ///|
@@ -515,7 +631,10 @@ test "shake256_long" {
     b"\xd0\xd1\xd2\xd3\xd4\xd5\xd6\xd7\xd8\xd9\xda\xdb\xdc\xdd\xde\xdf" +
     b"\xe0\xe1\xe2\xe3\xe4\xe5\xe6\xe7\xe8\xe9\xea\xeb\xec\xed\xee\xef" +
     b"\xf0\xf1\xf2\xf3\xf4\xf5\xf6\xf7\xf8\xf9\xfa\xfb\xfc\xfd\xfe\xff"
-  assert_true(bytes_to_hex_string(shake256(m[:], 64)[:]) == "336c8aa7f2b08bda6bd7402cd2ea89760b7728a8b31802b80524756361165366ff8159f2f4568a2bfa286db6387895629938c2868a6421c37f988455763a75e4")
+  assert_true(
+    bytes_to_hex_string(shake256(m[:], 64)[:]) ==
+    "336c8aa7f2b08bda6bd7402cd2ea89760b7728a8b31802b80524756361165366ff8159f2f4568a2bfa286db6387895629938c2868a6421c37f988455763a75e4",
+  )
 }
 
 ///|
@@ -529,7 +648,10 @@ test "shake256_len135" {
     b"\xa3\xaa\xb1\xb8\xbf\xc6\xcd\xd4\xdb\xe2\xe9\xf0\xf7\xfe\x05\x0c" +
     b"\x13\x1a\x21\x28\x2f\x36\x3d\x44\x4b\x52\x59\x60\x67\x6e\x75\x7c" +
     b"\x83\x8a\x91\x98\x9f\xa6\xad"
-  assert_true(bytes_to_hex_string(shake256(m[:], 64)[:]) == "0213fc98352f009fafdf8ee1ea36391485a85aa6f6c07a5cd81266d21eb17f9af3e3a6aa4a5e03793be3a4da4ba01c438b689164fc6bebb290eb372bfecd569d")
+  assert_true(
+    bytes_to_hex_string(shake256(m[:], 64)[:]) ==
+    "0213fc98352f009fafdf8ee1ea36391485a85aa6f6c07a5cd81266d21eb17f9af3e3a6aa4a5e03793be3a4da4ba01c438b689164fc6bebb290eb372bfecd569d",
+  )
 }
 
 ///|
@@ -543,7 +665,10 @@ test "shake256_len136" {
     b"\xa3\xaa\xb1\xb8\xbf\xc6\xcd\xd4\xdb\xe2\xe9\xf0\xf7\xfe\x05\x0c" +
     b"\x13\x1a\x21\x28\x2f\x36\x3d\x44\x4b\x52\x59\x60\x67\x6e\x75\x7c" +
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4"
-  assert_true(bytes_to_hex_string(shake256(m[:], 64)[:]) == "c00f43811e5b4a38e14e3c06d8a5ce34115a19cd604ce5bac6c3823b76046d5c6b149f173bef3089dbfe66774f9723bc344ecbaa7e9674df4ceb8558811423c5")
+  assert_true(
+    bytes_to_hex_string(shake256(m[:], 64)[:]) ==
+    "c00f43811e5b4a38e14e3c06d8a5ce34115a19cd604ce5bac6c3823b76046d5c6b149f173bef3089dbfe66774f9723bc344ecbaa7e9674df4ceb8558811423c5",
+  )
 }
 
 ///|
@@ -557,7 +682,10 @@ test "shake256_len137" {
     b"\xa3\xaa\xb1\xb8\xbf\xc6\xcd\xd4\xdb\xe2\xe9\xf0\xf7\xfe\x05\x0c" +
     b"\x13\x1a\x21\x28\x2f\x36\x3d\x44\x4b\x52\x59\x60\x67\x6e\x75\x7c" +
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb"
-  assert_true(bytes_to_hex_string(shake256(m[:], 64)[:]) == "3c983983487bcbe74feba53b35bb1e05812379cb4116d9761f78d2ce3177866edc88e750bfaf43bd31ccd052078d97406fbfca21145c09c8d9bd1e81cd443e31")
+  assert_true(
+    bytes_to_hex_string(shake256(m[:], 64)[:]) ==
+    "3c983983487bcbe74feba53b35bb1e05812379cb4116d9761f78d2ce3177866edc88e750bfaf43bd31ccd052078d97406fbfca21145c09c8d9bd1e81cd443e31",
+  )
 }
 
 ///|
@@ -573,7 +701,10 @@ test "shake256_len167" {
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb\xc2\xc9\xd0\xd7\xde\xe5\xec" +
     b"\xf3\xfa\x01\x08\x0f\x16\x1d\x24\x2b\x32\x39\x40\x47\x4e\x55\x5c" +
     b"\x63\x6a\x71\x78\x7f\x86\x8d"
-  assert_true(bytes_to_hex_string(shake256(m[:], 64)[:]) == "89a2450c9785e8a01d1baca6b7023479d3a0de33c757a9a584ec84714894c3b774b2960a6ae3a2f5f6e277b9b01f5b1a3ec0499d93b7d76d0b856e0d53fc1ad0")
+  assert_true(
+    bytes_to_hex_string(shake256(m[:], 64)[:]) ==
+    "89a2450c9785e8a01d1baca6b7023479d3a0de33c757a9a584ec84714894c3b774b2960a6ae3a2f5f6e277b9b01f5b1a3ec0499d93b7d76d0b856e0d53fc1ad0",
+  )
 }
 
 ///|
@@ -589,7 +720,10 @@ test "shake256_len168" {
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb\xc2\xc9\xd0\xd7\xde\xe5\xec" +
     b"\xf3\xfa\x01\x08\x0f\x16\x1d\x24\x2b\x32\x39\x40\x47\x4e\x55\x5c" +
     b"\x63\x6a\x71\x78\x7f\x86\x8d\x94"
-  assert_true(bytes_to_hex_string(shake256(m[:], 64)[:]) == "8e824d0df5f99be40bd0c4ee530e2b409a7c7713aba1ee96c56fb7f35729504e05dc6f8adb84b7e89d9b7de9c8e87f491c4c35e7d16173e4a986d26992d9c196")
+  assert_true(
+    bytes_to_hex_string(shake256(m[:], 64)[:]) ==
+    "8e824d0df5f99be40bd0c4ee530e2b409a7c7713aba1ee96c56fb7f35729504e05dc6f8adb84b7e89d9b7de9c8e87f491c4c35e7d16173e4a986d26992d9c196",
+  )
 }
 
 ///|
@@ -605,7 +739,10 @@ test "shake256_len169" {
     b"\x83\x8a\x91\x98\x9f\xa6\xad\xb4\xbb\xc2\xc9\xd0\xd7\xde\xe5\xec" +
     b"\xf3\xfa\x01\x08\x0f\x16\x1d\x24\x2b\x32\x39\x40\x47\x4e\x55\x5c" +
     b"\x63\x6a\x71\x78\x7f\x86\x8d\x94\x9b"
-  assert_true(bytes_to_hex_string(shake256(m[:], 64)[:]) == "e76eaecce9983b4be8a8b9cd8b5a457e9b6995449ad142af68a83a0e171e52bb638feadda7d5732e1596f07e6a05e58b8668c23733ebf58ae88f783f6bbef4eb")
+  assert_true(
+    bytes_to_hex_string(shake256(m[:], 64)[:]) ==
+    "e76eaecce9983b4be8a8b9cd8b5a457e9b6995449ad142af68a83a0e171e52bb638feadda7d5732e1596f07e6a05e58b8668c23733ebf58ae88f783f6bbef4eb",
+  )
 }
 
 ///|
@@ -615,7 +752,10 @@ test "shake256_len71" {
     b"\xe3\xea\xf1\xf8\xff\x06\x0d\x14\x1b\x22\x29\x30\x37\x3e\x45\x4c" +
     b"\x53\x5a\x61\x68\x6f\x76\x7d\x84\x8b\x92\x99\xa0\xa7\xae\xb5\xbc" +
     b"\xc3\xca\xd1\xd8\xdf\xe6\xed"
-  assert_true(bytes_to_hex_string(shake256(m[:], 64)[:]) == "c5492c4e150f073fa316ab32f6752abf52914ee2a4207f09e35586b7205948df80ce444e94a78fb65907e0a741c2b1a6d1ab798de0b1afad83a9bee1b8c8f76e")
+  assert_true(
+    bytes_to_hex_string(shake256(m[:], 64)[:]) ==
+    "c5492c4e150f073fa316ab32f6752abf52914ee2a4207f09e35586b7205948df80ce444e94a78fb65907e0a741c2b1a6d1ab798de0b1afad83a9bee1b8c8f76e",
+  )
 }
 
 ///|
@@ -625,7 +765,10 @@ test "shake256_len72" {
     b"\xe3\xea\xf1\xf8\xff\x06\x0d\x14\x1b\x22\x29\x30\x37\x3e\x45\x4c" +
     b"\x53\x5a\x61\x68\x6f\x76\x7d\x84\x8b\x92\x99\xa0\xa7\xae\xb5\xbc" +
     b"\xc3\xca\xd1\xd8\xdf\xe6\xed\xf4"
-  assert_true(bytes_to_hex_string(shake256(m[:], 64)[:]) == "f4771493e402a8aa4fc0251ee80b3f142481417b3dd942dcf72d96e26f75ad6a08db744812ddc576111fe99dc5bda94fa058af1cb5991da49bef07a4c5522ff7")
+  assert_true(
+    bytes_to_hex_string(shake256(m[:], 64)[:]) ==
+    "f4771493e402a8aa4fc0251ee80b3f142481417b3dd942dcf72d96e26f75ad6a08db744812ddc576111fe99dc5bda94fa058af1cb5991da49bef07a4c5522ff7",
+  )
 }
 
 ///|
@@ -635,5 +778,8 @@ test "shake256_len73" {
     b"\xe3\xea\xf1\xf8\xff\x06\x0d\x14\x1b\x22\x29\x30\x37\x3e\x45\x4c" +
     b"\x53\x5a\x61\x68\x6f\x76\x7d\x84\x8b\x92\x99\xa0\xa7\xae\xb5\xbc" +
     b"\xc3\xca\xd1\xd8\xdf\xe6\xed\xf4\xfb"
-  assert_true(bytes_to_hex_string(shake256(m[:], 64)[:]) == "8bae34cf4fcbba9c49fd2245431d94598e5596243104c0ec61ea3000cec0720882b8072183b1e65b2222cddca59757eabc6313d1d7a73bc110e4a5cee0106e9f")
+  assert_true(
+    bytes_to_hex_string(shake256(m[:], 64)[:]) ==
+    "8bae34cf4fcbba9c49fd2245431d94598e5596243104c0ec61ea3000cec0720882b8072183b1e65b2222cddca59757eabc6313d1d7a73bc110e4a5cee0106e9f",
+  )
 }

@@ -34,7 +34,7 @@ pub fn[T : CryptoHasher] hkdf_expand(
   hash : T,
   prk : BytesView,
   info : BytesView,
-  length : Int,
+  length : Int32,
 ) -> Bytes raise CryptoError {
   let hash_len = hash.size().to_int()
   guard length >= 0 else {
@@ -76,7 +76,7 @@ pub fn[T : CryptoHasher] hkdf(
   ikm : BytesView,
   salt : BytesView,
   info : BytesView,
-  length : Int,
+  length : Int32,
 ) -> Bytes raise CryptoError {
   let prk = hkdf_extract(hash, salt, ikm)
   hkdf_expand(hash, prk[:], info, length)

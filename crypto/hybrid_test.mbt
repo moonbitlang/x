@@ -23,8 +23,13 @@ test "hybrid_combine_case0" {
     b"\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22"
   let label : Bytes = b"\x6d\x6f\x6f\x6e\x73\x65\x61\x6c\x2d\x76\x31\x7c\x7c\x30\x78\x30" +
     b"\x34\x7c\x7c\x68\x79\x62\x72\x69\x64"
-  let k = try { @crypto.hybrid_kem_combine(pq[:], cl[:], label[:]) } catch { _ => Bytes::make(0, b'\x00') }
-  assert_true(@crypto.bytes_to_hex_string(k[:]) == "c9cb2e53580b01adb9c984df8fa06b06453b826f1196ca5cc34d7896d625b0b3")
+  let k = @crypto.hybrid_kem_combine(pq[:], cl[:], label[:]) catch {
+    _ => Bytes::make(0, b'\x00')
+  }
+  assert_true(
+    @crypto.bytes_to_hex_string(k[:]) ==
+    "c9cb2e53580b01adb9c984df8fa06b06453b826f1196ca5cc34d7896d625b0b3",
+  )
 }
 
 ///|
@@ -35,8 +40,13 @@ test "hybrid_combine_case1" {
     b"\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22"
   let label : Bytes = b"\x6d\x6f\x6f\x6e\x73\x65\x61\x6c\x2d\x76\x31\x7c\x7c\x30\x78\x30" +
     b"\x34"
-  let k = try { @crypto.hybrid_kem_combine(pq[:], cl[:], label[:]) } catch { _ => Bytes::make(0, b'\x00') }
-  assert_true(@crypto.bytes_to_hex_string(k[:]) == "3ecdcf97d9be76b836dc9f414b77420359b70b5ae1ab38eb0e83426e7548ab85")
+  let k = @crypto.hybrid_kem_combine(pq[:], cl[:], label[:]) catch {
+    _ => Bytes::make(0, b'\x00')
+  }
+  assert_true(
+    @crypto.bytes_to_hex_string(k[:]) ==
+    "3ecdcf97d9be76b836dc9f414b77420359b70b5ae1ab38eb0e83426e7548ab85",
+  )
 }
 
 ///|
@@ -46,6 +56,11 @@ test "hybrid_combine_case2" {
   let cl : Bytes = b"\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22" +
     b"\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22"
   let label : Bytes = b""
-  let k = try { @crypto.hybrid_kem_combine(pq[:], cl[:], label[:]) } catch { _ => Bytes::make(0, b'\x00') }
-  assert_true(@crypto.bytes_to_hex_string(k[:]) == "195ac55c85e0302389db17a16363c0e5a26254adca85b15b76ace642e6f27651")
+  let k = @crypto.hybrid_kem_combine(pq[:], cl[:], label[:]) catch {
+    _ => Bytes::make(0, b'\x00')
+  }
+  assert_true(
+    @crypto.bytes_to_hex_string(k[:]) ==
+    "195ac55c85e0302389db17a16363c0e5a26254adca85b15b76ace642e6f27651",
+  )
 }

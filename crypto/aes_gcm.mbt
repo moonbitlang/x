@@ -29,7 +29,7 @@ priv struct Gf128 {
 
 ///|
 fn Gf128::zero() -> Gf128 {
-  Gf128::{ hi: 0UL, lo: 0UL }
+  Gf128::{ hi: 0UL, lo: 0UL, }
 }
 
 ///|
@@ -42,7 +42,7 @@ fn Gf128::from_block(block : Array[Byte]) -> Gf128 {
   for i in 0..<8 {
     lo = (lo << 8) | block[8 + i].to_uint64()
   }
-  Gf128::{ hi: hi, lo: lo }
+  Gf128::{ hi, lo, }
 }
 
 ///|
@@ -57,7 +57,7 @@ fn Gf128::to_block(self : Gf128) -> Array[Byte] {
 
 ///|
 fn Gf128::xor(self : Gf128, other : Gf128) -> Gf128 {
-  Gf128::{ hi: self.hi ^ other.hi, lo: self.lo ^ other.lo }
+  Gf128::{ hi: self.hi ^ other.hi, lo: self.lo ^ other.lo, }
 }
 
 ///|
@@ -68,9 +68,9 @@ fn Gf128::mul_x(self : Gf128) -> Gf128 {
   let hi = self.hi >> 1
   let lo = (self.lo >> 1) | ((self.hi & 1UL) << 63)
   if dropped == 1UL {
-    Gf128::{ hi: hi ^ 0xE100000000000000UL, lo: lo }
+    Gf128::{ hi: hi ^ 0xE100000000000000UL, lo, }
   } else {
-    Gf128::{ hi: hi, lo: lo }
+    Gf128::{ hi, lo, }
   }
 }
 
@@ -120,7 +120,7 @@ fn ghash_absorb(acc : Gf128, h : Gf128, data : BytesView) -> Gf128 {
 
 ///|
 /// Length of `n` bytes expressed in bits, for GHASH's length block.
-fn bit_length(n : Int) -> UInt64 {
+fn bit_length(n : Int32) -> UInt64 {
   n.to_uint64() << 3
 }
 
@@ -224,7 +224,7 @@ pub fn aes_gcm_encrypt(
   let (schedule, h) = gcm_setup(key)
   let ciphertext = gcm_ctr_apply(schedule, nonce, 2UL, plaintext)
   let tag = gcm_tag(schedule, h, gcm_j0(nonce), aad, ciphertext[:])
-  GcmSealed::{ ciphertext: ciphertext, tag: tag }
+  GcmSealed::{ ciphertext, tag, }
 }
 
 ///|
