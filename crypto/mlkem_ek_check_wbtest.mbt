@@ -40,11 +40,14 @@ test "MLKEM-ek/modulus: 非规范 ek 现在被接受，后果是静默失配（�
   let coeff0 = bad[0].to_int() + (bad[1].to_int() & 0x0f) * 256
   assert_eq(coeff0, 3329)
   // 当前实现：照单全收
-  let m = ek_hx("00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff")
+  let m = ek_hx(
+    "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
+  )
   let (ss_sender, ct) = mlkem768_encapsulate_deterministic(bad[:], m[:])
   let ss_receiver = mlkem768_decapsulate(dk[:], ct[:])
   // 发送方拿到的密钥，接收方永远得不到：不是报错，是"两边密钥不一样"
-  let same = bytes_to_hex_string(ss_sender[:]) == bytes_to_hex_string(ss_receiver[:])
+  let same = bytes_to_hex_string(ss_sender[:]) ==
+    bytes_to_hex_string(ss_receiver[:])
   assert_true(!same)
   println(
     "sender \{bytes_to_hex_string(ss_sender[:])} vs receiver \{bytes_to_hex_string(ss_receiver[:])}",
@@ -97,7 +100,12 @@ test "MLKEM-ek/modulus: 随机化封装在非规范 ek 上报错而不是静默"
     }
   } catch {
     MlKemInvalidKey(msg~) => "invalid-key:" + msg
-    MlKemRandomUnavailable(msg~) => if msg.contains("entropy") { "no-entropy" } else { "random-other" }
+    MlKemRandomUnavailable(msg~) =>
+      if msg.contains("entropy") {
+        "no-entropy"
+      } else {
+        "random-other"
+      }
   }
   assert_true(good == "ok" || good == "no-entropy")
   println("canonical ek path = \{good}")
@@ -115,13 +123,13 @@ fn ek_hx(s : String) -> Bytes {
   for i in 0..<n {
     let hi = ek_nib(s[2 * i])
     let lo = ek_nib(s[2 * i + 1])
-    raw[i] = ((hi * 16 + lo).to_byte())
+    raw[i] = (hi * 16 + lo).to_byte()
   }
   Bytes::from_array(raw)
 }
 
 ///|
-fn ek_nib(c : UInt16) -> Int {
+fn ek_nib(c : UInt16) -> Int32 {
   let n = c.to_int()
   if n >= 48 && n <= 57 {
     n - 48
