@@ -47,6 +47,8 @@ pub fn[Data : ByteSource] md5(Data) -> FixedArray[Byte]
 
 pub fn mlkem1024_decapsulate(BytesView, BytesView) -> Bytes
 
+pub fn mlkem1024_ek_is_canonical(BytesView) -> Bool
+
 pub fn mlkem1024_encapsulate(BytesView) -> (Bytes, Bytes) raise MlKemError
 
 pub fn mlkem1024_encapsulate_deterministic(BytesView, BytesView) -> (Bytes, Bytes)
@@ -56,6 +58,8 @@ pub fn mlkem1024_keygen() -> (Bytes, Bytes) raise MlKemError
 pub fn mlkem1024_keygen_from_seed(BytesView) -> (Bytes, Bytes)
 
 pub fn mlkem768_decapsulate(BytesView, BytesView) -> Bytes
+
+pub fn mlkem768_ek_is_canonical(BytesView) -> Bool
 
 pub fn mlkem768_encapsulate(BytesView) -> (Bytes, Bytes) raise MlKemError
 
@@ -130,6 +134,7 @@ pub suberror CryptoError {
 
 pub suberror MlKemError {
   MlKemRandomUnavailable(msg~ : String)
+  MlKemInvalidKey(msg~ : String)
 }
 
 // Types and methods

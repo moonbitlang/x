@@ -72,6 +72,7 @@ fn mlkem_ct_len(p : MlKemParams) -> Int32 {
 ///|
 pub suberror MlKemError {
   MlKemRandomUnavailable(msg~ : String)
+  MlKemInvalidKey(msg~ : String)
 }
 
 ///|
@@ -589,6 +590,45 @@ pub fn mlkem768_encapsulate(pk : BytesView) -> (Bytes, Bytes) raise MlKemError {
 }
 
 ///|
+/// FIPS 203 Section 7.2 (ML-KEM Encaps): an encapsulation key received from a third
+/// party must pass the modulus check - every 12-bit coefficient has to be a canonical
+/// representative of Z_q, i.e. below 3329.
+///
+/// This is not cosmetic. `ByteDecode12` yields values up to 4095 and the polynomial
+/// arithmetic reduces them mod q, so a non-canonical key still "works" for the sender.
+/// What changes is `H(ek)`: the receiver hashes the canonical bytes it stored, so every
+/// decapsulation takes the implicit-rejection path and the two sides end up with
+/// different shared secrets - a silent, permanent handshake failure that reads like a
+/// network problem. Rejecting up front turns it into one clear error.
+pub fn mlkem768_ek_is_canonical(pk : BytesView) -> Bool {
+  mlkem_ek_is_canonical(mlkem768_params(), pk)
+}
+
+///|
+/// ML-KEM-1024 encapsulation key check; same contract as the 768 variant.
+pub fn mlkem1024_ek_is_canonical(pk : BytesView) -> Bool {
+  mlkem_ek_is_canonical(mlkem1024_params(), pk)
+}
+
+///|
+fn mlkem_ek_is_canonical(p : MlKemParams, pk : BytesView) -> Bool {
+  if pk.length() != mlkem_pk_len(p) {
+    return false
+  }
+  let mut ok = true
+  for i in 0..<p.k {
+    let off = (i * MLKEM_POLY_BYTES).to_int()
+    let poly = mlkem_bit_dec(pk[off:off + MLKEM_POLY_BYTES.to_int()], 12, 256)
+    for c in poly {
+      if c >= 3329 {
+        ok = false
+      }
+    }
+  }
+  ok
+}
+
+///|
 /// Encapsulate with ML-KEM-1024: returns (32-byte shared secret, 1568-byte ciphertext).
 pub fn mlkem1024_encapsulate(pk : BytesView) -> (Bytes, Bytes) raise MlKemError {
   mlkem_encapsulate(mlkem1024_params(), pk)
@@ -603,6 +643,11 @@ fn mlkem_encapsulate(
   guard pk.length() == mlkem_pk_len(p) else {
     raise MlKemRandomUnavailable(
       msg="ML-KEM pk length does not match the parameter set",
+    )
+  }
+  guard mlkem_ek_is_canonical(p, pk) else {
+    raise MlKemInvalidKey(
+      msg="ML-KEM ek has a non-canonical coefficient (FIPS 203 Section 7.2 modulus check)",
     )
   }
   let m = random_bytes(32) catch {
