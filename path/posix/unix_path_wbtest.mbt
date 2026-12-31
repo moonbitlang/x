@@ -70,3 +70,11 @@ test "UnixPath slash and trailing separator normalization" {
   inspect(UnixPath::parse("a/b/c/"), content="a/b/c/")
   inspect(UnixPath::parse("a/./b/../c/"), content="a/c/")
 }
+
+///|
+test "POSIX parent components may climb only above a relative root" {
+  assert_eq(Path::normalize("a/../../../b").0, "../../b")
+  assert_eq(Path::normalize("///a////../../../b").0, "/b")
+  assert_eq(skip_unix_separators("a////b", 1), 5)
+  assert_eq(skip_unix_separators("a////", 1), 5)
+}
