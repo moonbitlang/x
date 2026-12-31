@@ -293,3 +293,41 @@ pub fn x25519_base(scalar : BytesView) -> Bytes {
   u[0] = b'\x09'
   x25519(scalar, Bytes::from_array(u)[:])
 }
+
+///|
+/// X25519 for key agreement, with the RFC 7748 Section 6.1 guard applied.
+///
+/// The ladder itself is a total function: for a public key of small order (or the
+/// neutral element) it returns 32 zero bytes, and every scalar maps there. A
+/// zero shared secret is not a weak secret, it is *no* secret — an attacker who
+/// sends a small-order `u` knows the result before the handshake starts. RFC 7748
+/// Section 6.1 therefore requires the caller to reject the all-zero output, and
+/// this function is that rejection so callers cannot forget it.
+///
+/// Use `x25519` directly only for test vectors or when the input is trusted.
+pub fn x25519_shared(
+  scalar : BytesView,
+  u : BytesView,
+) -> Bytes raise CryptoError {
+  guard scalar.length() == 32 && u.length() == 32 else {
+    raise InvalidCrypto(
+      msg="X25519 needs a 32-byte scalar and a 32-byte public key",
+    )
+  }
+  let ss = x25519(scalar, u)
+  guard !is_all_zero(ss[:]) else {
+    raise InvalidCrypto(
+      msg="X25519 shared secret is all zero (small-order public key)",
+    )
+  }
+  ss
+}
+
+///|
+fn is_all_zero(b : BytesView) -> Bool {
+  let mut acc = 0
+  for i in 0..<b.length() {
+    acc = acc | b[i].to_int()
+  }
+  acc == 0
+}

@@ -113,6 +113,8 @@ pub fn x25519(BytesView, BytesView) -> Bytes
 
 pub fn x25519_base(BytesView) -> Bytes
 
+pub fn x25519_shared(BytesView, BytesView) -> Bytes raise CryptoError
+
 pub fn zeroize(Bytes) -> Unit
 
 // Errors
