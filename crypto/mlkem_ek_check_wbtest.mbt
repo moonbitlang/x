@@ -1,3 +1,17 @@
+// Copyright 2025 International Digital Economy Academy
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 // FIPS 203 §7.2 要求对**第三方送来的**封装公钥做 modulus check：
 // 12 位系数必须是 Z_q 的规范代表（0..3328）。非规范编码（如 3329）解码出来
 // 仍然是一个合法多项式，但 `H(ek)` 变了 —— 接收方用自己存的规范 ek 算出的

@@ -1,3 +1,17 @@
+// Copyright 2025 International Digital Economy Academy
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 // 低阶点（small-order / neutral element）实测：X25519 的梯子对它们是全函数，
 // 输出恒为 32 个零字节，与标量无关 —— 也就是"没有共享秘密"，而不是"弱共享秘密"。
 // RFC 7748 §6.1 要求调用方拒绝全零输出；`x25519_shared` 就是这条拒绝本身。
