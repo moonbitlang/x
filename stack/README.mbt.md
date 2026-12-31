@@ -72,6 +72,7 @@ test {
 }
 
 ///|
+#panic
 test "panic" {
   let st = @stack.Stack::new()
   st.unsafe_pop()

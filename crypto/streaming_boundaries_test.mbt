@@ -161,6 +161,7 @@ test "legacy ChaCha block APIs agree with streaming across a partial last block"
 }
 
 ///|
+#panic
 #warnings("-deprecated")
 test "panic legacy ChaCha rejects a block past the final counter" {
   let words = FixedArray::make(8, 0U)
