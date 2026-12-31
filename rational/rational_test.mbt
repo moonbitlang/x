@@ -63,6 +63,7 @@ test "division" {
 }
 
 ///|
+#panic
 test "panic division by zero" {
   let a = @rational.new(1L, 2L).unwrap()
   let b = @rational.new(0L, 1L).unwrap()
@@ -70,6 +71,7 @@ test "panic division by zero" {
 }
 
 ///|
+#panic
 test "panic reciprocal of zero" {
   let a = @rational.new(0L, 1L).unwrap()
   let _ = a.reciprocal()
