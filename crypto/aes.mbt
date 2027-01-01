@@ -17,8 +17,14 @@
 
 ///|
 /// Errors raised by AES operations on invalid key, block, IV or data lengths.
+///
+/// `InvalidCrypto` carries a diagnostic message about a caller mistake, such as
+/// a wrong key or nonce size. `DecryptFailed` is payload-free on purpose: an
+/// authentication failure must not tell the caller whether the tag, the
+/// ciphertext or the associated data was the one that did not match.
 pub suberror CryptoError {
   InvalidCrypto(msg~ : String)
+  DecryptFailed
 }
 
 ///|
