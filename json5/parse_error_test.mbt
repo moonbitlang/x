@@ -284,4 +284,51 @@ test "throws on a closing bracket in value position" {
     content="Invalid character ] at line 2, column 5",
   )
 }
+
+///|
+test "throws on deeply nested unclosed arrays (JSONTestSuite n_structure_100000_opening_arrays)" {
+  let buf = StringBuilder()
+  for _ in 0..<100_000 {
+    buf.write_char('[')
+  }
+  debug_inspect(parse_error(buf.to_string()), content="Unexpected end of file")
+}
+
+///|
+test "throws on deeply nested unclosed array-object pairs (JSONTestSuite n_structure_open_array_object)" {
+  let buf = StringBuilder()
+  for _ in 0..<50_000 {
+    buf.write_string("[{\"\":")
+  }
+  debug_inspect(parse_error(buf.to_string()), content="Unexpected end of file")
+}
+
+///|
+test "parses deeply nested valid arrays and objects without stack overflow" {
+  let depth = 5_000
+  let buf = StringBuilder()
+  for _ in 0..<depth {
+    buf.write_string("[{a:")
+  }
+  buf.write_string("1")
+  for _ in 0..<depth {
+    buf.write_string("}]")
+  }
+  let mut cur = @json5.parse(buf.to_string())
+  let mut unwrapped = 0
+  while unwrapped < depth {
+    match cur {
+      Array([Object(m)]) =>
+        match m.get("a") {
+          Some(next) => {
+            cur = next
+            unwrapped += 1
+          }
+          None => fail("missing key a")
+        }
+      _ => fail("unexpected shape")
+    }
+  }
+  assert_eq(cur, Json::number(1.0))
+}
 //endregion
