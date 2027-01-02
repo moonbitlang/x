@@ -105,10 +105,7 @@ pub fn Decoder::decode(
   input : BytesView,
   stream~ : Bool = false,
 ) -> String raise Error {
-  if input.length() > 0 {
-    self.i_cont(input)
-  }
-  if self.i_rem() == 0 {
+  if !self.prepare_chunk(input, stream) {
     return Default::default()
   }
 
@@ -122,12 +119,7 @@ pub fn Decoder::decode(
         builder.write_char(u)
         continue self.decode_()
       }
-      Malformed(bs) =>
-        if stream && self.t_need > 0 {
-          break builder.to_string()
-        } else {
-          raise MalformedError(bs)
-        }
+      Malformed(bs) => raise MalformedError(bs)
       End => break builder.to_string()
       Refill(t) =>
         if stream {
@@ -170,10 +162,7 @@ pub fn Decoder::decode_to(
   output : StringBuilder,
   stream~ : Bool = false,
 ) -> Unit raise {
-  if input.length() > 0 {
-    self.i_cont(input)
-  }
-  if self.i_rem() == 0 {
+  if !self.prepare_chunk(input, stream) {
     return
   }
   // drive decoder to decode
@@ -183,12 +172,7 @@ pub fn Decoder::decode_to(
         output.write_char(u)
         continue self.decode_()
       }
-      Malformed(bs) =>
-        if stream && self.t_need > 0 {
-          break
-        } else {
-          raise MalformedError(bs)
-        }
+      Malformed(bs) => raise MalformedError(bs)
       End => break
       Refill(t) => if stream { break } else { raise TruncatedError(t) }
     }
@@ -271,10 +255,7 @@ pub fn Decoder::decode_lossy(
   input : BytesView,
   stream~ : Bool = false,
 ) -> String {
-  if input.length() > 0 {
-    self.i_cont(input)
-  }
-  if self.i_rem() == 0 {
+  if !self.prepare_chunk(input, stream) {
     return Default::default()
   }
 
@@ -286,13 +267,10 @@ pub fn Decoder::decode_lossy(
         chars.push(u)
         continue self.decode_()
       }
-      Malformed(_) =>
-        if stream && self.t_need > 0 {
-          break String::from_array(chars)
-        } else {
-          chars.push(U_REP)
-          continue self.decode_()
-        }
+      Malformed(_) => {
+        chars.push(U_REP)
+        continue self.decode_()
+      }
       End => break String::from_array(chars)
       Refill(_) =>
         if stream {
@@ -311,10 +289,7 @@ pub fn Decoder::decode_lossy_to(
   output : StringBuilder,
   stream~ : Bool = false,
 ) -> Unit {
-  if input.length() > 0 {
-    self.i_cont(input)
-  }
-  if self.i_rem() == 0 {
+  if !self.prepare_chunk(input, stream) {
     return
   }
 
@@ -325,13 +300,10 @@ pub fn Decoder::decode_lossy_to(
         output.write_char(u)
         continue self.decode_()
       }
-      Malformed(_) =>
-        if stream && self.t_need > 0 {
-          break
-        } else {
-          output.write_char(U_REP)
-          continue self.decode_()
-        }
+      Malformed(_) => {
+        output.write_char(U_REP)
+        continue self.decode_()
+      }
       End => break
       Refill(_) => if stream { break } else { continue self.decode_() }
     }
@@ -370,6 +342,22 @@ pub fn Decoder::lossy_consume(self : Decoder, input : BytesView) -> String {
 /// A `String` representing the final part of the decoded content, with any invalid sequences replaced by the Unicode Replacement Character (`U+FFFD`), after all byte sequences have been processed.
 pub fn Decoder::lossy_finish(self : Decoder) -> String {
   self.decode_lossy(b"", stream=false)
+}
+
+///|
+// Refill clears the input buffer but leaves the cursor past its end.
+// Only finalization should resume that continuation without new bytes.
+// A Malformed result is already conclusive, even after an earlier refill.
+fn Decoder::prepare_chunk(
+  self : Decoder,
+  input : BytesView,
+  stream : Bool,
+) -> Bool {
+  if !input.is_empty() {
+    self.i_cont(input)
+  }
+  let remaining = self.i_rem()
+  remaining > 0 || (!stream && remaining < 0)
 }
 
 ///|

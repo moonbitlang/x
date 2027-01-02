@@ -34,6 +34,8 @@ test "encoding uses the selected ASCII characters" {
 
 ///|
 test "escape characters cover word boundaries and ignore non-ASCII characters" {
+  // U+00C1 and 'A' share the same low six bits.
+  assert_eq(@percent.encode("AÁ", escape_chars="Á"), "A%C3%81")
   let boundaries = "\u0000?@\u007F\u0080ÿ"
   let chars = "\u0000?@\u007F\u0080ÿ工具🙂??"
   inspect(
