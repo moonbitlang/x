@@ -50,12 +50,3 @@ fn[X] invalid_char(
     ),
   )
 }
-
-///|
-fn hex_digit_to_int(c : Char) -> Int32 {
-  if c >= 'A' {
-    (c.to_int() & (32).lnot()) - 'A'.to_int() + 10
-  } else {
-    c.to_int() - '0'.to_int()
-  }
-}

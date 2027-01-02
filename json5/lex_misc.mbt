@@ -17,7 +17,7 @@ fn read_char(ctx : ParseContext) -> Char? {
   if ctx.offset < ctx.end_offset {
     let c = ctx.input.code_unit_at(ctx.offset).to_int()
     ctx.offset += 1
-    if ctx.offset < ctx.end_offset {
+    if c >= 0xD800 && c <= 0xDBFF && ctx.offset < ctx.end_offset {
       let c2 = ctx.input.code_unit_at(ctx.offset).to_int()
       match @unicode.utf16_pair_to_char(c, c2) {
         Some(ch) => {
@@ -35,54 +35,82 @@ fn read_char(ctx : ParseContext) -> Char? {
 
 ///|
 fn lex_skip_whitespace(ctx : ParseContext) -> Unit raise ParseError {
-  for ;; {
-    match read_char(ctx) {
-      Some('\t' | '\u000B' | '\u000C' | ' ' | '\n' | '\r') => continue
-      Some('/') => {
-        lex_comment(ctx)
-        continue
-      }
-      Some(c) => {
-        if c > '\u{7f}' && @unicode.non_ascii_whitespace.contains(c) {
-          continue
-        }
-        ctx.offset -= 1
-        return ()
-      }
-      None => return ()
+  let input = ctx.input
+  let end = ctx.end_offset
+  let mut i = ctx.offset
+  while i < end {
+    let c = input.code_unit_at(i).to_int()
+    if c == 32 || c == 10 || c == 13 || c == 9 || c == 11 || c == 12 {
+      i += 1
+      continue
     }
+    if c == 47 {
+      ctx.offset = i + 1
+      lex_comment(ctx)
+      i = ctx.offset
+      continue
+    }
+    if c >= 0x80 &&
+      !(c >= 0xD800 && c <= 0xDFFF) &&
+      @unicode.non_ascii_whitespace.contains(Int32::unsafe_to_char(c)) {
+      i += 1
+      continue
+    }
+    break
   }
+  ctx.offset = i
 }
 
 ///|
 fn lex_after_array_value(ctx : ParseContext) -> Token raise ParseError {
   lex_skip_whitespace(ctx)
-  match read_char(ctx) {
-    Some(']') => RBracket
-    Some(',') => Comma
-    Some(_) => invalid_char(ctx, shift=-1)
-    None => parse_error(InvalidEof)
+  if ctx.offset < ctx.end_offset {
+    let c = ctx.input.code_unit_at(ctx.offset).to_int()
+    if c == 93 {
+      ctx.offset += 1
+      return RBracket
+    }
+    if c == 44 {
+      ctx.offset += 1
+      return Comma
+    }
+    invalid_char(ctx)
+  } else {
+    parse_error(InvalidEof)
   }
 }
 
 ///|
 fn lex_after_property_name(ctx : ParseContext) -> Token raise ParseError {
   lex_skip_whitespace(ctx)
-  match read_char(ctx) {
-    Some(':') => Colon
-    Some(_) => invalid_char(ctx, shift=-1)
-    None => parse_error(InvalidEof)
+  if ctx.offset < ctx.end_offset {
+    let c = ctx.input.code_unit_at(ctx.offset).to_int()
+    if c == 58 {
+      ctx.offset += 1
+      return Colon
+    }
+    invalid_char(ctx)
+  } else {
+    parse_error(InvalidEof)
   }
 }
 
 ///|
 fn lex_after_object_value(ctx : ParseContext) -> Token raise ParseError {
   lex_skip_whitespace(ctx)
-  match read_char(ctx) {
-    Some('}') => RBrace
-    Some(',') => Comma
-    Some(_) => invalid_char(ctx, shift=-1)
-    None => parse_error(InvalidEof)
+  if ctx.offset < ctx.end_offset {
+    let c = ctx.input.code_unit_at(ctx.offset).to_int()
+    if c == 125 {
+      ctx.offset += 1
+      return RBrace
+    }
+    if c == 44 {
+      ctx.offset += 1
+      return Comma
+    }
+    invalid_char(ctx)
+  } else {
+    parse_error(InvalidEof)
   }
 }
 
@@ -96,31 +124,37 @@ fn lex_assert_char(ctx : ParseContext, c : Char) -> Unit raise ParseError {
 
 ///|
 fn lex_comment(ctx : ParseContext) -> Unit raise ParseError {
-  match read_char(ctx) {
-    Some('/') =>
-      for ;; {
-        match read_char(ctx) {
-          Some('\n' | '\r' | '\u2028' | '\u2029') => {
-            ctx.offset -= 1
-            return ()
-          }
-          None => return ()
-          _ => ()
+  let input = ctx.input
+  let end = ctx.end_offset
+  if ctx.offset >= end {
+    parse_error(InvalidEof)
+  }
+  let c = input.code_unit_at(ctx.offset).to_int()
+  if c == 47 {
+    let mut i = ctx.offset + 1
+    while i < end {
+      let ch = input.code_unit_at(i).to_int()
+      if ch == 10 || ch == 13 || ch == 0x2028 || ch == 0x2029 {
+        ctx.offset = i
+        return ()
+      }
+      i += 1
+    }
+    ctx.offset = end
+  } else if c == 42 {
+    let mut i = ctx.offset + 1
+    while i < end {
+      if input.code_unit_at(i).to_int() == 42 {
+        if i + 1 < end && input.code_unit_at(i + 1).to_int() == 47 {
+          ctx.offset = i + 2
+          return ()
         }
       }
-    Some('*') =>
-      for ;; {
-        match read_char(ctx) {
-          Some('*') =>
-            match read_char(ctx) {
-              Some('/') => return ()
-              _ => ()
-            }
-          None => parse_error(InvalidEof)
-          _ => ()
-        }
-      }
-    Some(_) => invalid_char(ctx, shift=-1)
-    None => parse_error(InvalidEof)
+      i += 1
+    }
+    ctx.offset = end
+    parse_error(InvalidEof)
+  } else {
+    invalid_char(ctx)
   }
 }

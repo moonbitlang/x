@@ -46,7 +46,7 @@ fn parse_value2(ctx : ParseContext, tok : Token) -> Json raise ParseError {
 
 ///|
 fn parse_object(ctx : ParseContext) -> Json raise ParseError {
-  let map = Map([])
+  let map = Map([], capacity=8)
   for ;; {
     let tok = lex_property_name(ctx)
     match tok {
@@ -75,7 +75,7 @@ fn parse_object(ctx : ParseContext) -> Json raise ParseError {
 
 ///|
 fn parse_array(ctx : ParseContext) -> Json raise ParseError {
-  let vec = []
+  let vec = Array(capacity=4)
   for ;; {
     let tok = lex_value(ctx, allow_rbracket=true)
     match tok {
