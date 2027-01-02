@@ -13,6 +13,12 @@
 // limitations under the License.
 
 ///|
+priv enum ParseFrame {
+  Object(Map[String, Json], String)
+  Array(Array[Json])
+}
+
+///|
 pub fn parse(input : String) -> Json raise ParseError {
   let ctx = ParseContext::make(input)
   let val = parse_value(ctx)
@@ -26,70 +32,90 @@ pub fn parse(input : String) -> Json raise ParseError {
 
 ///|
 fn parse_value(ctx : ParseContext) -> Json raise ParseError {
-  let tok = lex_value(ctx)
-  parse_value2(ctx, tok)
-}
-
-///|
-fn parse_value2(ctx : ParseContext, tok : Token) -> Json raise ParseError {
-  match tok {
-    Null => Json::null()
-    True => Json::boolean(true)
-    False => Json::boolean(false)
-    Number(n) => Json::number(n)
-    String(s) => Json::string(s)
-    LBrace => parse_object(ctx)
-    LBracket => parse_array(ctx)
-    _ => abort("unreachable")
-  }
-}
-
-///|
-fn parse_object(ctx : ParseContext) -> Json raise ParseError {
-  let map = Map([])
+  let stack : Array[ParseFrame] = []
+  let mut tok = lex_value(ctx)
   for ;; {
-    let tok = lex_property_name(ctx)
-    match tok {
-      RBrace => break
-      String(name) => {
-        let tok2 = lex_after_property_name(ctx)
-        match tok2 {
-          Colon => {
-            let val = parse_value(ctx)
-            map.set(name, val)
-            let tok3 = lex_after_object_value(ctx)
-            match tok3 {
-              Comma => continue
-              RBrace => break
+    // Dispatch `tok`: either descend into a container or produce a completed `Json` value.
+    let mut completed : Json = match tok {
+      Null => Json::null()
+      True => Json::boolean(true)
+      False => Json::boolean(false)
+      Number(n) => Json::number(n)
+      String(s) => Json::string(s)
+      LBrace => {
+        let map = Map([])
+        match lex_property_name(ctx) {
+          RBrace => Json::object(map)
+          String(name) => {
+            match lex_after_property_name(ctx) {
+              Colon => ()
               _ => abort("unreachable")
             }
+            stack.push(Object(map, name))
+            tok = lex_value(ctx)
+            continue
           }
           _ => abort("unreachable")
         }
       }
+      LBracket => {
+        let vec = []
+        let next = lex_value(ctx, allow_rbracket=true)
+        match next {
+          RBracket => Json::array(vec)
+          _ => {
+            stack.push(Array(vec))
+            tok = next
+            continue
+          }
+        }
+      }
       _ => abort("unreachable")
     }
-  }
-  Json::object(map)
-}
-
-///|
-fn parse_array(ctx : ParseContext) -> Json raise ParseError {
-  let vec = []
-  for ;; {
-    let tok = lex_value(ctx, allow_rbracket=true)
-    match tok {
-      RBracket => break
-      _ => {
-        vec.push(parse_value2(ctx, tok))
-        let tok2 = lex_after_array_value(ctx)
-        match tok2 {
-          Comma => continue
-          RBracket => break
-          _ => abort("unreachable")
+    // Deliver `completed` up the stack until we either need to parse another value or finish root.
+    for ;; {
+      match stack.pop() {
+        None => return completed
+        Some(Object(map, name)) => {
+          map.set(name, completed)
+          match lex_after_object_value(ctx) {
+            Comma =>
+              match lex_property_name(ctx) {
+                RBrace => completed = Json::object(map)
+                String(next_name) => {
+                  match lex_after_property_name(ctx) {
+                    Colon => ()
+                    _ => abort("unreachable")
+                  }
+                  stack.push(Object(map, next_name))
+                  tok = lex_value(ctx)
+                  break
+                }
+                _ => abort("unreachable")
+              }
+            RBrace => completed = Json::object(map)
+            _ => abort("unreachable")
+          }
+        }
+        Some(Array(vec)) => {
+          vec.push(completed)
+          match lex_after_array_value(ctx) {
+            Comma => {
+              let next = lex_value(ctx, allow_rbracket=true)
+              match next {
+                RBracket => completed = Json::array(vec)
+                _ => {
+                  stack.push(Array(vec))
+                  tok = next
+                  break
+                }
+              }
+            }
+            RBracket => completed = Json::array(vec)
+            _ => abort("unreachable")
+          }
         }
       }
     }
   }
-  Json::array(vec)
 }
