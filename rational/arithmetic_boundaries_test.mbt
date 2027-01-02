@@ -81,3 +81,62 @@ test "Int64 truncation does not negate the minimum numerator" {
   assert_eq(value.trunc(), -3074457345618258602L)
   assert_eq(value.trunc(), value.ceil())
 }
+
+///|
+test "Rational32 arithmetic avoids intermediate overflow and divide by zero" {
+  let one = @rational.new(1, 1).unwrap()
+  // 1/2^16 + (2^16 - 1)/2^16 = 1 (raw cross-products wrap to 0/0 in Int32)
+  let a : @rational.Rational32 = @rational.new(1, 65536).unwrap()
+  let b : @rational.Rational32 = @rational.new(65535, 65536).unwrap()
+  assert_eq(a + b, one)
+  assert_eq(b - -a, one)
+  // 1/2^30 + 3/2^30 = 1/2^28
+  assert_eq(
+    @rational.new(1, 1 << 30).unwrap() + @rational.new(3, 1 << 30).unwrap(),
+    @rational.new(1, 1 << 28).unwrap(),
+  )
+  // 1/2^16 + 3/2^16 = 1/2^14 (previously produced invalid 1/0)
+  let sum = @rational.new(1, 65536).unwrap() + @rational.new(3, 65536).unwrap()
+  assert_eq(sum, @rational.new(1, 16384).unwrap())
+  assert_true(sum.denominator() > 0)
+  // Mul / Div with large coprime cancellation
+  let x : @rational.Rational32 = @rational.new(65536, 3).unwrap()
+  let y : @rational.Rational32 = @rational.new(3, 65536).unwrap()
+  assert_eq(x * y, one)
+  assert_eq(x / x, one)
+  assert_eq(x.div_checked(x), one)
+  assert_eq(-x / x, @rational.new(-1, 1).unwrap())
+}
+
+///|
+test "Rational64 arithmetic avoids intermediate overflow and divide by zero" {
+  let one = @rational.new(1L, 1L).unwrap()
+  let a : @rational.Rational64 = @rational.new(1L, 4294967296L).unwrap()
+  let b : @rational.Rational64 = @rational.new(4294967295L, 4294967296L).unwrap()
+  assert_eq(a + b, one)
+  assert_eq(b - -a, one)
+  assert_eq(
+    @rational.new(1L, 1L << 62).unwrap() + @rational.new(3L, 1L << 62).unwrap(),
+    @rational.new(1L, 1L << 60).unwrap(),
+  )
+  let x : @rational.Rational64 = @rational.new(4294967296L, 3L).unwrap()
+  let y : @rational.Rational64 = @rational.new(3L, 4294967296L).unwrap()
+  assert_eq(x * y, one)
+  assert_eq(x / x, one)
+  assert_eq(x.div_checked(x), one)
+}
+
+///|
+#panic
+test "panic Rational32 mul overflows unrepresentable result" {
+  let big : @rational.Rational32 = @rational.new(65536, 1).unwrap()
+  ignore(big * big)
+}
+
+///|
+#panic
+test "panic Rational32 div overflows unrepresentable result" {
+  let big : @rational.Rational32 = @rational.new(65536, 1).unwrap()
+  let small : @rational.Rational32 = @rational.new(1, 65536).unwrap()
+  ignore(big / small)
+}
