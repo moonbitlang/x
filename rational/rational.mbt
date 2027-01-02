@@ -94,13 +94,32 @@ fn[T : Integral] new_unchecked(numerator : T, denominator : T) -> Rational[T] {
 }
 
 ///|
-/// NOTE: we don't check overflow here, to align with the `op_add` of `Int64`.
-/// TODO: add a `checked_add` method.
+/// Reduces an exact `BigInt` fraction to lowest terms with a positive
+/// denominator and converts it back into `T`, aborting if the reduced result
+/// cannot be represented in `T`.
+fn[T : Integral] from_bigint_reduced(
+  numerator : BigInt,
+  denominator : BigInt,
+) -> Rational[T] {
+  let g = gcd(numerator.abs(), denominator.abs())
+  let bn = numerator / g
+  let bd = denominator / g
+  let (bn, bd) = if bd < 0N { (-bn, -bd) } else { (bn, bd) }
+  match (T::from_bigint(bn), T::from_bigint(bd)) {
+    (Some(n), Some(d)) => { numerator: n, denominator: d, }
+    _ => abort("rational arithmetic overflow")
+  }
+}
+
+///|
+/// Adds two rational numbers using exact intermediate arithmetic before
+/// reducing to lowest terms. Aborts if the reduced result overflows `T`.
 pub impl[T : Integral] Add for Rational[T] with fn add(self, other) {
-  new_unchecked(
-    self.numerator * other.denominator + other.numerator * self.denominator,
-    self.denominator * other.denominator,
-  )
+  let an = self.numerator.to_bigint()
+  let ad = self.denominator.to_bigint()
+  let bn = other.numerator.to_bigint()
+  let bd = other.denominator.to_bigint()
+  from_bigint_reduced(an * bd + bn * ad, ad * bd)
 }
 
 ///|
@@ -124,10 +143,11 @@ pub impl[T : Integral] Add for Rational[T] with fn add(self, other) {
 /// ```
 ///
 pub impl[T : Integral] Sub for Rational[T] with fn sub(self, other) {
-  new_unchecked(
-    self.numerator * other.denominator - other.numerator * self.denominator,
-    self.denominator * other.denominator,
-  )
+  let an = self.numerator.to_bigint()
+  let ad = self.denominator.to_bigint()
+  let bn = other.numerator.to_bigint()
+  let bd = other.denominator.to_bigint()
+  from_bigint_reduced(an * bd - bn * ad, ad * bd)
 }
 
 ///|
@@ -152,9 +172,9 @@ pub impl[T : Integral] Sub for Rational[T] with fn sub(self, other) {
 /// ```
 ///
 pub impl[T : Integral] Mul for Rational[T] with fn mul(self, other) {
-  new_unchecked(
-    self.numerator * other.numerator,
-    self.denominator * other.denominator,
+  from_bigint_reduced(
+    self.numerator.to_bigint() * other.numerator.to_bigint(),
+    self.denominator.to_bigint() * other.denominator.to_bigint(),
   )
 }
 
@@ -188,17 +208,10 @@ pub impl[T : Integral] Div for Rational[T] with fn div(self, other) {
   if other.numerator == T::from_int(0) {
     abort("division by zero")
   }
-  if other.numerator.signum() < 0 {
-    new_unchecked(
-      self.numerator * -other.denominator,
-      self.denominator * -other.numerator,
-    )
-  } else {
-    new_unchecked(
-      self.numerator * other.denominator,
-      self.denominator * other.numerator,
-    )
-  }
+  from_bigint_reduced(
+    self.numerator.to_bigint() * other.denominator.to_bigint(),
+    self.denominator.to_bigint() * other.numerator.to_bigint(),
+  )
 }
 
 ///|
@@ -238,17 +251,10 @@ pub fn[T : Integral] Rational::div_checked(
   if other.numerator == T::from_int(0) {
     raise RationalError("division by zero")
   }
-  if other.numerator.signum() < 0 {
-    new_unchecked(
-      self.numerator * -other.denominator,
-      self.denominator * -other.numerator,
-    )
-  } else {
-    new_unchecked(
-      self.numerator * other.denominator,
-      self.denominator * other.numerator,
-    )
-  }
+  from_bigint_reduced(
+    self.numerator.to_bigint() * other.denominator.to_bigint(),
+    self.denominator.to_bigint() * other.numerator.to_bigint(),
+  )
 }
 
 ///|
